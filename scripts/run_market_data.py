@@ -12,6 +12,7 @@ import sys
 import threading
 import time
 from datetime import datetime, timedelta
+from datetime import time as dt_time
 from typing import Any, Dict, List, Optional, Set
 
 import pytz
@@ -106,6 +107,7 @@ class MarketDataEngine:
             loss_cooldown_minutes=settings.PAPER_LOSS_COOLDOWN_MINUTES,
             premium_stop_points=settings.PAPER_PREMIUM_STOP_POINTS,
             premium_target_points=settings.PAPER_PREMIUM_TARGET_POINTS,
+            no_new_entries_time=dt_time.fromisoformat(settings.PAPER_NO_NEW_ENTRIES_TIME),
         )
         self.ws_client = FyersWebSocketClient(
             auth_provider=self.auth,

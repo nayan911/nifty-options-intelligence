@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     # Fixed points from the fill price; set either to 0 to fall back to spot-projected exits.
     PAPER_PREMIUM_STOP_POINTS: float = 20.0
     PAPER_PREMIUM_TARGET_POINTS: float = 20.0
+    # No new paper entries at or after this IST time ("HH:MM"). Open trades still run to their
+    # stop/target or the 15:15 square-off. 14:30 since 2026-12-01 (was 15:00): the user's choice.
+    PAPER_NO_NEW_ENTRIES_TIME: str = "14:30"
 
     # Feed gap handling: if the primary index stops ticking for this long during the
     # cash session, missed bars are backfilled from FYERS history after it resumes.

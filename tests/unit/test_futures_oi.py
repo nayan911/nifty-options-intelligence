@@ -64,3 +64,14 @@ def test_polled_oi_is_attached_to_futures_ticks_until_stale(monkeypatch):
     clock["now"] = t0 + timedelta(minutes=4)                   # older than 3 polls -> not attached
     assert runner._with_futures_oi(tick).oi is None
     store.close()
+
+
+def test_pipeline_paper_entries_stop_at_1430():
+    from datetime import time
+
+    from run_market_data import MarketDataEngine
+
+    store = DuckDBStore(db_path=":memory:")
+    runner = MarketDataEngine(store=store)
+    assert runner.paper_engine.no_new_entries_time == time(14, 30)
+    store.close()

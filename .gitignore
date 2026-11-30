@@ -37,3 +37,6 @@ journal/**/*.json
 
 # Build metadata from pip install -e
 *.egg-info/
+
+# live session logs (tee output)
+/logs/
