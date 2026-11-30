@@ -2079,3 +2079,74 @@ def test_paper_trading_system_readiness_gate():
 
 
 
+
+
+# ---------------------------------------------------------------------------
+# Option-premium exit mode: entries decided on spot, exits only on the option's price
+# ---------------------------------------------------------------------------
+
+
+def _option_exit_engine():
+    return PaperTradingEngine(default_lots=1, slippage_points=0.5, premium_stop_points=20.0,
+                              premium_target_points=20.0)
+
+
+def test_option_exit_mode_sets_fixed_premium_levels_and_skips_min_rr():
+    engine = _option_exit_engine()
+    ts = IST.localize(datetime(2026, 11, 26, 12, 11, 0))
+    # net R:R 0.8 would be rejected in spot mode (min 1.2); in option mode only viability counts
+    pos = engine.process_technical_candidate(create_mock_candidate(timestamp=ts, ask=112.8, net_rr=0.8),
+                                             current_time=ts)
+    assert pos is not None
+    assert pos.entry_price == 113.3  # ask + 0.5 slippage
+    assert pos.stop_loss_premium == 93.3
+    assert pos.initial_stop_loss_premium == 93.3
+    assert pos.target_premium_t1 == pos.target_premium_t2 == 133.3
+
+    # cost-unviable contracts are still rejected
+    engine2 = _option_exit_engine()
+    assert engine2.process_technical_candidate(
+        create_mock_candidate(timestamp=ts, is_cost_viable=False), current_time=ts) is None
+
+
+def test_option_exit_mode_ignores_spot_stop_and_targets():
+    """30-Nov-2026 12:11: NIFTY broke the spot stop (25874.2) at 12:15 while the option only fell ~15;
+    in option mode the trade must stay open on spot ticks and candles."""
+    engine = _option_exit_engine()
+    ts = IST.localize(datetime(2026, 11, 26, 12, 11, 0))
+    pos = engine.process_technical_candidate(
+        create_mock_candidate(timestamp=ts, trigger_price=25892.7, stop_loss=25874.2, target_1=25920.5,
+                              target_2=25929.7, ask=112.8), current_time=ts)
+    t = ts + timedelta(minutes=4)
+    assert engine.on_tick(Tick(symbol="NSE:NIFTY50-INDEX", ltp=25872.0, volume=0, local_timestamp=t)) == []
+    assert engine.on_tick(Tick(symbol="NSE:NIFTY50-INDEX", ltp=25935.0, volume=0, local_timestamp=t)) == []
+    spot_bar = Candle(symbol="NSE:NIFTY50-INDEX", timeframe="1m", timestamp=t, open=25878.0, high=25940.0,
+                      low=25870.0, close=25875.0, volume=0, observed_at=t + timedelta(minutes=1))
+    assert engine.on_candle(spot_bar) == []
+    # option dips 15 (bid 98.15) - above the 93.3 stop -> still open
+    assert engine.on_tick(Tick(symbol=pos.symbol, ltp=98.5, bid=98.15, ask=98.6, volume=10,
+                               local_timestamp=t + timedelta(seconds=30))) == []
+    assert pos.status == PositionStatus.OPEN
+
+
+def test_option_exit_mode_target_exits_full_position():
+    engine = _option_exit_engine()
+    ts = IST.localize(datetime(2026, 11, 26, 12, 11, 0))
+    pos = engine.process_technical_candidate(create_mock_candidate(timestamp=ts, ask=112.8), current_time=ts)
+    events = engine.on_tick(Tick(symbol=pos.symbol, ltp=133.5, bid=133.4, ask=133.6, volume=10,
+                                 local_timestamp=ts + timedelta(minutes=39)))
+    assert len(events) == 1
+    p, reason, _ = events[0]
+    assert reason == ExitReason.TARGET_2
+    assert p.status == PositionStatus.CLOSED
+    assert p.remaining_quantity == 0
+
+
+def test_option_exit_mode_stop_on_option_price():
+    engine = _option_exit_engine()
+    ts = IST.localize(datetime(2026, 11, 26, 12, 11, 0))
+    pos = engine.process_technical_candidate(create_mock_candidate(timestamp=ts, ask=112.8), current_time=ts)
+    events = engine.on_tick(Tick(symbol=pos.symbol, ltp=93.0, bid=93.0, ask=93.4, volume=10,
+                                 local_timestamp=ts + timedelta(minutes=5)))
+    assert len(events) == 1
+    assert events[0][1] == ExitReason.STOP_LOSS

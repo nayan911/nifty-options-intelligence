@@ -8,6 +8,7 @@ Selects the single optimal option contract (strike, expiry, CE/PE) based on:
 5. All-in execution cost viability (statutory fees, slippage, and net R:R).
 """
 
+import dataclasses
 import logging
 import math
 from dataclasses import dataclass
@@ -118,6 +119,8 @@ class OptionContractSelector:
         default_holding_minutes: float = 30.0,
         min_selection_score: float = 50.0,
         instrument_master: Optional[Any] = None,
+        premium_stop_points: Optional[float] = None,
+        premium_target_points: Optional[float] = None,
     ):
         self.greeks_engine = greeks_engine or GreeksEngine()
         self.cost_model = cost_model or PremiumCostModel()
@@ -134,6 +137,13 @@ class OptionContractSelector:
         self.default_holding_minutes = default_holding_minutes
         self.min_selection_score = min_selection_score
         self.instrument_master = instrument_master
+        # Fixed option-premium exits (stop/target in premium points from the entry ask). When set,
+        # the spot-projected trajectory is replaced by entry -/+ these points, and a contract is
+        # viable when the target still nets a profit after costs (the 1:1 R:R is the user's choice,
+        # so the spot-mode min net R:R does not apply).
+        self.fixed_premium_exits = bool(premium_stop_points and premium_target_points)
+        self.premium_stop_points = premium_stop_points
+        self.premium_target_points = premium_target_points
 
     def compute_forward_price(
         self,
@@ -497,6 +507,25 @@ class OptionContractSelector:
                 symbol=symbol,
                 instrument_master=self.instrument_master,
             )
+
+            if self.fixed_premium_exits:
+                premium_est = dataclasses.replace(
+                    premium_est,
+                    target_premium_t1=round(entry_premium + self.premium_target_points, 2),
+                    target_premium_t2=round(entry_premium + self.premium_target_points, 2),
+                    stop_loss_premium=round(max(0.05, entry_premium - self.premium_stop_points), 2),
+                    confidence="FIXED_PREMIUM_POINTS",
+                )
+                costs = self.cost_model.calculate_execution_costs(
+                    entry_premium=entry_premium,
+                    target_premium_t1=premium_est.target_premium_t1,
+                    stop_loss_premium=premium_est.stop_loss_premium,
+                    bid_ask_spread=spread,
+                    underlying=chain_profile.underlying,
+                    symbol=symbol,
+                    instrument_master=self.instrument_master,
+                )
+                costs = dataclasses.replace(costs, is_cost_viable=costs.net_reward_points_t1 > 0.0)
 
             # HARD ELIGIBILITY GATE 7: Net Reward-to-Risk viability
             if not costs.is_cost_viable:

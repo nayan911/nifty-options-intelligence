@@ -82,6 +82,8 @@ class PaperTradingEngine:
         max_daily_net_loss: float = 5000.0,
         max_consecutive_losses: int = 2,
         loss_cooldown_minutes: float = 30.0,
+        premium_stop_points: Optional[float] = None,
+        premium_target_points: Optional[float] = None,
     ) -> None:
         self.cost_model = cost_model or PremiumCostModel()
         self.store = store
@@ -106,6 +108,12 @@ class PaperTradingEngine:
         self.max_daily_net_loss = max_daily_net_loss
         self.max_consecutive_losses = max_consecutive_losses
         self.loss_cooldown_minutes = loss_cooldown_minutes
+
+        # Option-premium exit mode: stop and target are fixed premium points from the fill, and
+        # only the option's own price exits a trade (NIFTY spot stop/targets are ignored once in).
+        self.option_exits = bool(premium_stop_points and premium_target_points)
+        self.premium_stop_points = premium_stop_points
+        self.premium_target_points = premium_target_points
 
         # In-memory position and order storage
         self.active_positions: Dict[str, PaperPosition] = {}  # position_id -> PaperPosition
@@ -210,7 +218,8 @@ class PaperTradingEngine:
 
         # 3. Cost & Net R:R viability gate
         costs = contract.execution_costs
-        if not costs.is_cost_viable or costs.net_rr_t1 < self.min_net_rr:
+        rr_below_min = (not self.option_exits) and costs.net_rr_t1 < self.min_net_rr
+        if not costs.is_cost_viable or rr_below_min:
             logger.info(
                 "Paper entry rejected: Contract %s net R:R (%.2f) below threshold %.2f",
                 contract.symbol,
@@ -312,6 +321,15 @@ class PaperTradingEngine:
             reason=None,
         )
 
+        if self.option_exits:
+            target_premium = round(fill_price + self.premium_target_points, 2)
+            stop_premium = round(max(0.05, fill_price - self.premium_stop_points), 2)
+            target_premium_t1 = target_premium_t2 = target_premium
+        else:
+            target_premium_t1 = contract.premium_trajectory.target_premium_t1
+            target_premium_t2 = contract.premium_trajectory.target_premium_t2
+            stop_premium = contract.premium_trajectory.stop_loss_premium
+
         position = PaperPosition(
             position_id=position_id,
             signal_id=candidate.candidate_id,
@@ -324,10 +342,10 @@ class PaperTradingEngine:
             initial_quantity=quantity,
             remaining_quantity=quantity,
             entry_price=fill_price,
-            target_premium_t1=contract.premium_trajectory.target_premium_t1,
-            target_premium_t2=contract.premium_trajectory.target_premium_t2,
-            stop_loss_premium=contract.premium_trajectory.stop_loss_premium,
-            initial_stop_loss_premium=contract.premium_trajectory.stop_loss_premium,
+            target_premium_t1=target_premium_t1,
+            target_premium_t2=target_premium_t2,
+            stop_loss_premium=stop_premium,
+            initial_stop_loss_premium=stop_premium,
             spot_entry=getattr(candidate, "entry_price", getattr(candidate, "trigger_price", 0.0)),
             spot_target_t1=getattr(candidate, "target_1", getattr(candidate, "target_1_price", 0.0)),
             spot_target_t2=getattr(candidate, "target_2", getattr(candidate, "target_2_price", 0.0)),
@@ -372,6 +390,10 @@ class PaperTradingEngine:
                 "price": fill_price,
                 "quantity": quantity,
                 "costs": entry_costs["total_costs"],
+                "stop_premium": stop_premium,
+                "target_premium": target_premium_t1,
+                "target_premium_t2": target_premium_t2,
+                "option_exits": self.option_exits,
             })
 
         self.last_decision = {"candidate_id": candidate.candidate_id, "code": EntryDecision.ACCEPTED.value,
@@ -539,7 +561,8 @@ class PaperTradingEngine:
                             logger.info("Option SL hit for %s. Option bid stale (age %.1fs). Awaiting fresh bid.", pos.symbol, pos.bid_age_seconds(current_time))
 
             # 2. Underlying Spot Tick: Evaluate spot-level technical stop & target invalidation
-            elif is_underlying_spot(pos.underlying, sym):
+            # (not in option-exit mode: there only the option's own price exits the trade)
+            elif not self.option_exits and is_underlying_spot(pos.underlying, sym):
                 spot_price = tick.ltp
                 is_call = pos.option_type == "CE"
 
@@ -742,8 +765,8 @@ class PaperTradingEngine:
                             pos.target_premium_t1,
                         )
 
-            # Case 2: Underlying index candle (e.g. NIFTY 1m bar)
-            elif is_underlying_spot(pos.underlying, sym):
+            # Case 2: Underlying index candle (e.g. NIFTY 1m bar); skipped in option-exit mode
+            elif not self.option_exits and is_underlying_spot(pos.underlying, sym):
                 is_call = pos.option_type == "CE"
                 bid_fresh = pos.has_fresh_bid(current_time, self.max_quote_age_seconds)
                 if not bid_fresh:

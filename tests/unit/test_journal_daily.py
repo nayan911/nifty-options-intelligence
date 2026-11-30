@@ -207,3 +207,17 @@ def test_markdown_states_why_premium_values_are_unavailable():
                            "contract_match": "representative", "premium": r, "features": {}}]})
     assert "at 60m n/a (no_fresh_bid_at_horizon)" in md
     assert "gross n/a (no_fresh_bid_after_entry)" in md
+
+
+def test_option_exit_outcome_uses_option_stop_and_target_not_spot():
+    # entry ask 100 at +1s; dips 15 (stop -20 untouched), then reaches +20 -> TARGET
+    t = ticks([(1, 100.0, 99.8, 100.0), (60, 85.5, 85.0, 85.5), (600, 120.5, 120.0, 120.5)])
+    ox = daily.premium_analysis(t, T0, {})["option_exit"]
+    assert ox["outcome"] == "TARGET" and ox["gross_points"] == 20.0 and ox["after_min"] == 10.0
+    # bid hits -20 first -> STOP
+    t2 = ticks([(1, 100.0, 99.8, 100.0), (60, 80.5, 80.0, 80.5), (600, 121.0, 120.5, 121.0)])
+    assert daily.premium_analysis(t2, T0, {})["option_exit"]["outcome"] == "STOP"
+    # neither within the horizon -> OPEN, valued at the last bid
+    t3 = ticks([(1, 100.0, 99.8, 100.0), (60, 105.5, 105.0, 105.5)])
+    ox3 = daily.premium_analysis(t3, T0, {})["option_exit"]
+    assert ox3["outcome"] == "OPEN" and ox3["gross_points"] == 5.0

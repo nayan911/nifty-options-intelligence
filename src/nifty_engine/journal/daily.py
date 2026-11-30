@@ -25,6 +25,8 @@ from nifty_engine.research.outcomes import config_key, group_opportunities, labe
 from nifty_engine.research.replay import ReplaySignal
 
 PREMIUM_CONFIGS = [(30.0, 20.0, 60), (40.0, 20.0, 60), (30.0, "S000", 60)]
+OPTION_STOP_POINTS = 20.0    # the user's rule: stop and target on the OPTION premium, not on spot
+OPTION_TARGET_POINTS = 20.0
 PRICE_TOL = 0.051  # points: live vs FYERS bar values within a tick size count as equal
 
 
@@ -133,6 +135,8 @@ def premium_analysis(ticks: pd.DataFrame, decided_at: datetime, nifty: Dict[str,
     else:
         out.update({"max_gain": None, "max_gain_after_min": None, "max_drawdown": None,
                     "first_plus15_after_min": None, "first_plus20_after_min": None})
+    out["option_exit"] = option_exit_outcome(path, entry_at, entry_ask, OPTION_STOP_POINTS, OPTION_TARGET_POINTS,
+                                             lot_size=lot_size, cost_model=cost_model)
     q60 = _quote_at(q, end, "bid", not_before=entry_at)
     out["gross_at_horizon"] = round(q60["price"] - entry_ask, 2) if q60 else None
     if q60 is None:
@@ -160,6 +164,35 @@ def premium_analysis(ticks: pd.DataFrame, decided_at: datetime, nifty: Dict[str,
             rec["est_net_points"] = round(gross - costs / lot_size, 2)
         out[f"at_nifty_exit_{key}"] = rec
     return out
+
+
+def option_exit_outcome(path: pd.DataFrame, entry_at: pd.Timestamp, entry_ask: float, stop_pts: float,
+                        target_pts: float, lot_size: Optional[int] = None,
+                        cost_model: Optional[Any] = None) -> Dict[str, Any]:
+    """Fixed stop/target on the option itself: bought at the entry ask, the first bid at or above
+    ask + target_pts is TARGET, the first bid at or below ask - stop_pts is STOP (whichever comes
+    first in the horizon); neither -> OPEN, valued at the last bid in the horizon."""
+    rec: Dict[str, Any] = {"stop_points": stop_pts, "target_points": target_pts}
+    if path.empty:
+        return {**rec, "outcome": "NO_BID_QUOTES"}
+    g = path["bid"] - entry_ask
+    tgt, stp = path[g >= target_pts], path[g <= -stop_pts]
+    t_at = tgt["ts"].iloc[0] if len(tgt) else None
+    s_at = stp["ts"].iloc[0] if len(stp) else None
+    if t_at is not None and (s_at is None or t_at < s_at):
+        outcome, at, price = "TARGET", t_at, float(tgt["bid"].iloc[0])
+    elif s_at is not None:
+        outcome, at, price = "STOP", s_at, float(stp["bid"].iloc[0])
+    else:
+        outcome, at, price = "OPEN", path["ts"].iloc[-1], float(path["bid"].iloc[-1])
+    rec.update({"outcome": outcome, "exit_at": at.isoformat(),
+                "after_min": round((at - entry_at).total_seconds() / 60, 1),
+                "gross_points": round(price - entry_ask, 2)})
+    if cost_model is not None and lot_size:
+        costs = (cost_model.compute_fill_costs("BUY", entry_ask, lot_size)["total_costs"]
+                 + cost_model.compute_fill_costs("SELL", price, lot_size)["total_costs"])
+        rec["est_net_points"] = round(rec["gross_points"] - costs / lot_size, 2)
+    return rec
 
 
 def bar_parity(live: pd.DataFrame, hist: pd.DataFrame) -> Dict[str, Any]:
@@ -237,6 +270,11 @@ def _premium_lines(o: Dict[str, Any], pm: Optional[Dict[str, Any]]) -> List[str]
                  f"+15 after {_fmt(pm['first_plus15_after_min'])}m, +20 after {_fmt(pm['first_plus20_after_min'])}m; "
                  f"at 60m {_fmt(pm['gross_at_horizon'], True)}"
                  + (f" ({pm['gross_at_horizon_unavailable']})" if pm.get("gross_at_horizon_unavailable") else ""))
+    ox = pm.get("option_exit")
+    if ox and ox.get("outcome") != "NO_BID_QUOTES":
+        net = f", est. net {_fmt(ox.get('est_net_points'), True)}" if "est_net_points" in ox else ""
+        lines.append(f"- **Option stop -{ox['stop_points']:g} / target +{ox['target_points']:g} (on the option): "
+                     f"{ox['outcome']}** after {_fmt(ox['after_min'])}m, gross {_fmt(ox['gross_points'], True)}{net}")
     x = pm.get("at_nifty_exit_T30_S20_H60")
     if x:
         net = f", est. net {_fmt(x.get('est_net_points'), True)}" if "est_net_points" in x else ""

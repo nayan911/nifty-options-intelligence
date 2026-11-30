@@ -71,7 +71,11 @@ class MarketDataEngine:
         self.running = True
 
         self.builder = RealtimeCandleBuilder(on_candle_close=self._on_candle_closed)
-        self.contract_selector = OptionContractSelector(quote_provider=self._get_live_quote)
+        self.contract_selector = OptionContractSelector(
+            quote_provider=self._get_live_quote,
+            premium_stop_points=settings.PAPER_PREMIUM_STOP_POINTS,
+            premium_target_points=settings.PAPER_PREMIUM_TARGET_POINTS,
+        )
         self.derivatives_engine = DerivativesIntelligenceEngine(
             primary_futures="NSE:NIFTY26NOVFUT",
             contract_selector=self.contract_selector,
@@ -100,6 +104,8 @@ class MarketDataEngine:
             max_daily_net_loss=settings.PAPER_MAX_DAILY_NET_LOSS,
             max_consecutive_losses=settings.PAPER_MAX_CONSECUTIVE_LOSSES,
             loss_cooldown_minutes=settings.PAPER_LOSS_COOLDOWN_MINUTES,
+            premium_stop_points=settings.PAPER_PREMIUM_STOP_POINTS,
+            premium_target_points=settings.PAPER_PREMIUM_TARGET_POINTS,
         )
         self.ws_client = FyersWebSocketClient(
             auth_provider=self.auth,
@@ -212,7 +218,10 @@ class MarketDataEngine:
                 f"  Position ID: {ev.get('position_id')}\n"
                 f"  Contract: {ev.get('symbol')} | Quantity: {ev.get('quantity')} | Fill Price: ₹{ev.get('price', 0.0):.2f}\n"
                 f"  Statutory Friction: ₹{ev.get('costs', 0.0):.2f} (Brokerage, STT, Exchange, GST)\n"
-                f"{'#'*78}\n"
+                + (f"  OPTION STOP ₹{ev.get('stop_premium', 0.0):.2f} | OPTION TARGET ₹{ev.get('target_premium', 0.0):.2f}"
+                   + (" (exits on the option price only; spot levels ignored)\n" if ev.get("option_exits") else
+                      f" (T2 ₹{ev.get('target_premium_t2', 0.0):.2f})\n"))
+                + f"{'#'*78}\n"
             )
         elif ev.get("event") == "POSITION_CLOSED":
             gross = ev.get("gross_pnl", 0.0)

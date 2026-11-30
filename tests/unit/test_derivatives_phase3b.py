@@ -1171,3 +1171,27 @@ def test_contract_selector_provenance_gating_rejects_unsynchronized_snapshot():
 
 
 
+
+
+def test_contract_selector_fixed_premium_exits_accept_tight_spot_rr():
+    """With fixed option-premium exits (-20/+20), the trajectory is entry -/+ 20 on the option and a
+    contract is viable when the +20 target still nets a profit after costs. The same tight spot
+    trade (18.5 risk / 27.8 reward, as on 30-Nov-2026 12:11) is rejected by spot-projected exits."""
+    t0 = IST.localize(datetime(2026, 11, 23, 10, 0))
+    profile = OpenInterestAnalyzer().on_option_chain(create_phase3b_chain(api_time=t0, spot=25100.0))
+    kw = dict(direction=BreakoutDirection.BULLISH, spot_price=25100.0, chain_profile=profile,
+              futures_price=25110.0, as_of=t0, entry_price=25100.0, stop_loss=25081.5,
+              target_1=25127.8, target_2=25137.0)
+
+    assert OptionContractSelector().select_contract(**kw) is None  # spot-projected: net R:R < 1.3
+
+    selected = OptionContractSelector(premium_stop_points=20.0, premium_target_points=20.0).select_contract(**kw)
+    assert selected is not None
+    traj = selected.premium_trajectory
+    assert traj.target_premium_t1 == round(selected.ask + 20.0, 2)
+    assert traj.target_premium_t2 == traj.target_premium_t1
+    assert traj.stop_loss_premium == round(selected.ask - 20.0, 2)
+    assert traj.confidence == "FIXED_PREMIUM_POINTS"
+    assert selected.execution_costs.gross_reward_points_t1 == 20.0
+    assert selected.execution_costs.net_reward_points_t1 > 0
+    assert selected.execution_costs.is_cost_viable is True

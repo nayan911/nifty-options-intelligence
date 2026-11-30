@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     PAPER_MAX_DAILY_NET_LOSS: float = 5000.0
     PAPER_MAX_CONSECUTIVE_LOSSES: int = 2
     PAPER_LOSS_COOLDOWN_MINUTES: float = 30.0
+    # Exits are managed on the OPTION premium, not on NIFTY spot: entries are still decided on
+    # spot (S000), but once in a trade only the option's own price can stop it out or book it.
+    # Fixed points from the fill price; set either to 0 to fall back to spot-projected exits.
+    PAPER_PREMIUM_STOP_POINTS: float = 20.0
+    PAPER_PREMIUM_TARGET_POINTS: float = 20.0
 
     # Feed gap handling: if the primary index stops ticking for this long during the
     # cash session, missed bars are backfilled from FYERS history after it resumes.
