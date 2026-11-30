@@ -114,6 +114,30 @@ class FyersRestClient:
             return None
         return response
 
+    def get_futures_oi(self, symbol: str) -> Optional[Dict[str, Any]]:
+        """Latest open interest of one futures contract from FYERS market depth.
+
+        The FYERS data-socket SDK removes OI from every tick (fyers_apiv3 data_ws pops "OI"), so
+        futures OI is polled here instead. Non-blocking like get_quote: returns None when no API
+        budget is free, on a rate-limit response, or when the response carries no OI.
+        Returns {"oi", "pdoi" (previous day's OI), "ltp", "ltt" (epoch s)}.
+        """
+        if not self.rate_limiter.try_acquire():
+            logger.debug("Futures OI for %s skipped: no API budget in current window", symbol)
+            return None
+        response = self._get_client().depth(data={"symbol": symbol, "ohlcv_flag": "1"})
+        if classify_rate_limit(response):
+            self.rate_limiter.record_rate_limit_hit()
+            return None
+        if not isinstance(response, dict) or response.get("s") != "ok":
+            return None
+        d = (response.get("d") or {}).get(symbol) or {}
+        if d.get("oi") is None:
+            return None
+        pdoi = d.get("pdoi")
+        return {"oi": int(d["oi"]), "pdoi": int(pdoi) if pdoi is not None else None,
+                "ltp": d.get("ltp"), "ltt": d.get("ltt")}
+
     def _get_client(self) -> fyersModel.FyersModel:
         if self._fyers_client is None:
             self._fyers_client = self.auth_provider.get_client()

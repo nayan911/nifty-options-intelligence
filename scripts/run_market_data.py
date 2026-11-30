@@ -139,6 +139,9 @@ class MarketDataEngine:
 
         # Scheduled Option Chain Snapshot Collection & Failure Backoff
         self.last_option_chain_time: Optional[datetime] = None
+        # Futures OI from REST market depth: symbol -> {oi, pdoi, ltp, ltt, polled_at}
+        self.latest_futures_oi: Dict[str, Dict[str, Any]] = {}
+        self.last_futures_oi_poll: Optional[datetime] = None
         self.latest_option_chain_pcr: Optional[float] = None
         self.latest_total_call_oi: Optional[int] = None
         self.latest_total_put_oi: Optional[int] = None
@@ -242,6 +245,7 @@ class MarketDataEngine:
             return
         sym = raw_tick.symbol
         self.total_ticks_received += 1
+        raw_tick = self._with_futures_oi(raw_tick)
 
         if sym not in self.symbol_stats:
             self.symbol_stats[sym] = {
@@ -904,6 +908,48 @@ class MarketDataEngine:
             if is_open:
                 print(f"[WARN] Option chain poll failed (attempt {self.option_chain_failure_count}): {e}")
 
+    def _futures_oi_symbols(self) -> List[str]:
+        syms = [self.technical_engine.primary_futures, getattr(self, "nifty_next_futures", None),
+                getattr(self, "banknifty_futures", None)]
+        return [s for s in syms if s]
+
+    def _poll_futures_oi_if_due(self, is_open: bool) -> None:
+        """Polls each futures contract's OI from FYERS market depth every FUTURES_OI_POLL_SECONDS.
+
+        Ticks from the data socket carry no OI (the FYERS SDK strips it), so without this the
+        futures candles have no OI and the futures buildup (long/short buildup, covering,
+        unwinding) is never computed. Budget: 3 calls per poll, ~1,125/day at 60s.
+        """
+        if not is_open:
+            return
+        now = now_ist()
+        if self.last_futures_oi_poll is not None and \
+                (now - self.last_futures_oi_poll).total_seconds() < settings.FUTURES_OI_POLL_SECONDS:
+            return
+        self.last_futures_oi_poll = now
+        for sym in self._futures_oi_symbols():
+            try:
+                r = self.rest_client.get_futures_oi(sym)
+            except Exception as e:
+                logger.debug("Futures OI poll failed for %s: %s", sym, e)
+                continue
+            if not r:
+                continue
+            first = sym not in self.latest_futures_oi
+            self.latest_futures_oi[sym] = {**r, "polled_at": now}
+            if first:
+                chg = f", {(r['oi'] - r['pdoi']) / r['pdoi'] * 100:+.2f}% vs prev day" if r.get("pdoi") else ""
+                print(f"[FUTURES OI] {sym}: {r['oi']:,}{chg} (polled every {settings.FUTURES_OI_POLL_SECONDS:.0f}s)")
+
+    def _with_futures_oi(self, tick: Tick) -> Tick:
+        """Attach the latest polled OI to a futures tick that arrived without one, unless stale."""
+        if tick.oi is not None:
+            return tick
+        fo = self.latest_futures_oi.get(tick.symbol)
+        if fo is None or (now_ist() - fo["polled_at"]).total_seconds() > 3 * settings.FUTURES_OI_POLL_SECONDS:
+            return tick
+        return tick.model_copy(update={"oi": fo["oi"]})
+
     def _select_chain_expiry(self, now: datetime) -> Optional[int]:
         """Expiry to analyse: the nearest one, unless it expires within
         OPTION_CHAIN_NEXT_EXPIRY_HOURS, in which case the next one (FYERS epoch).
@@ -1139,6 +1185,7 @@ class MarketDataEngine:
 
             # 5. Scheduled Option Chain Snapshot
             self._poll_option_chain_if_due(is_open)
+            self._poll_futures_oi_if_due(is_open)
 
             ws_status = "CONNECTED" if self.ws_client.is_connected else "DISCONNECTED"
             quote_count = len(self.ws_client.quote_observed_symbols)
@@ -1155,6 +1202,11 @@ class MarketDataEngine:
             net_lat_str = f"{net_latency:.3f}s" if net_latency is not None else "N/A"
 
             pcr_str = f" | PCR(expiry): {self.latest_option_chain_pcr:.3f}" if self.latest_option_chain_pcr is not None else ""
+            fo = self.latest_futures_oi.get(self.technical_engine.primary_futures)
+            if fo:
+                pcr_str += f" | FUT OI: {fo['oi'] / 1e6:.2f}M"
+                if fo.get("pdoi"):
+                    pcr_str += f" ({(fo['oi'] - fo['pdoi']) / fo['pdoi'] * 100:+.2f}% d/d)"
             api = self.rate_limiter.get_status()
             pcr_str += f" | API: {api['daily_requests_used']}/{self.rate_limiter.max_daily_requests}"
             if api["rate_limit_hits_today"]:

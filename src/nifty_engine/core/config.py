@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     # Option chain polling during market hours. 60s = ~375 calls/session (~8% of the
     # 4,500/day budget) and 1 call/min against the 40/min cap.
     OPTION_CHAIN_POLL_SECONDS: float = 60.0
+    # Futures OI is polled from FYERS market depth (the data-socket SDK strips OI from ticks).
+    # One call per futures contract per poll; a reading older than 3 polls is not attached to ticks.
+    FUTURES_OI_POLL_SECONDS: float = 60.0
     OPTION_CHAIN_STRIKECOUNT: int = 10
     # In the last hours before expiry the expiring chain's IV collapses toward 0 and its OI
     # changes are dominated by positions being closed, so OI/IV analysis switches to the next
