@@ -175,6 +175,10 @@ class MarketDataEngine:
         self.banknifty_futures: Optional[str] = None
         self.nifty_next_futures: Optional[str] = None
         self._chain_expiry_note: Optional[str] = None
+        # Recording-only chains (SENSEX, BANKNIFTY, expiring NIFTY): label -> last poll time
+        self.last_record_chain_poll: Optional[datetime] = None
+        self.record_chain_seen: Set[str] = set()
+        self.record_chain_failures: Dict[str, int] = {}
 
     def _get_live_quote(self, symbol: str) -> Optional[Dict[str, Any]]:
         """Provides on-demand authentic broker quote snapshot for paper engine."""
@@ -910,6 +914,68 @@ class MarketDataEngine:
             if is_open:
                 print(f"[WARN] Option chain poll failed (attempt {self.option_chain_failure_count}): {e}")
 
+    def _record_chain_jobs(self, now: datetime) -> List[tuple]:
+        """(label, symbol, expiry_epoch) for chains saved for research only.
+
+        The extra indices use the broker default (nearest expiry). The expiring NIFTY chain is
+        added only while the analysed chain has switched to the next expiry and the nearest one
+        still trades today (expiry day, from the switch until the close).
+        """
+        jobs: List[tuple] = [(sym, sym, None) for sym in settings.RECORD_EXTRA_CHAINS]
+        if settings.RECORD_EXPIRING_CHAIN and len(self.chain_expiries) >= 2:
+            near_date, near_epoch = self.chain_expiries[0]
+            if near_date == now.date() and self._select_chain_expiry(now) is not None:
+                jobs.append((f"NIFTY expiring {near_date}", settings.PRIMARY_INDEX, int(near_epoch)))
+        return jobs
+
+    def _poll_recording_chains_if_due(self, is_open: bool) -> None:
+        """Saves the recording-only chains every RECORD_CHAIN_POLL_SECONDS in market hours.
+
+        They go to option_chain_snapshots (labelled by underlying + expiry) and nowhere else:
+        not to the technical/derivatives engines, PCR status or readiness. Budget: ~375 calls
+        per chain per day; shares the FYERS limiter and the 65s rate-limit pause with the main chain.
+        """
+        if not is_open:
+            return
+        now = now_ist()
+        if self.option_chain_rate_limited_until and now < self.option_chain_rate_limited_until:
+            return
+        if self.last_record_chain_poll is not None and \
+                (now - self.last_record_chain_poll).total_seconds() < settings.RECORD_CHAIN_POLL_SECONDS:
+            return
+        self.last_record_chain_poll = now
+        jobs = self._record_chain_jobs(now)
+        if not jobs:
+            return
+        loop = asyncio.new_event_loop()
+        try:
+            for label, symbol, expiry_epoch in jobs:
+                try:
+                    chain = loop.run_until_complete(
+                        self.rest_client.get_option_chain(
+                            symbol=symbol,
+                            strikecount=settings.OPTION_CHAIN_STRIKECOUNT,
+                            expiry_epoch=expiry_epoch,
+                        )
+                    )
+                    self.store.save_option_chain_snapshot(chain)
+                    self.record_chain_failures[label] = 0
+                    if label not in self.record_chain_seen:
+                        self.record_chain_seen.add(label)
+                        print(f"[RECORD CHAIN] {label}: {chain.underlying} exp {chain.expiry} | PCR {chain.pcr:.3f} | "
+                              f"recording every {settings.RECORD_CHAIN_POLL_SECONDS:.0f}s (research only, not analysed)")
+                except FyersRateLimitError as e:
+                    self.option_chain_rate_limited_until = now + timedelta(seconds=65)
+                    print(f"[WARN] Recording chain {label} rate limited ({e.scope}); pausing chain polls 65s")
+                    return
+                except Exception as e:
+                    n = self.record_chain_failures.get(label, 0) + 1
+                    self.record_chain_failures[label] = n
+                    if n in (1, 5) or n % 30 == 0:
+                        print(f"[WARN] Recording chain {label} failed (x{n}): {e}")
+        finally:
+            loop.close()
+
     def _futures_oi_symbols(self) -> List[str]:
         syms = [self.technical_engine.primary_futures, getattr(self, "nifty_next_futures", None),
                 getattr(self, "banknifty_futures", None)]
@@ -1188,6 +1254,7 @@ class MarketDataEngine:
             # 5. Scheduled Option Chain Snapshot
             self._poll_option_chain_if_due(is_open)
             self._poll_futures_oi_if_due(is_open)
+            self._poll_recording_chains_if_due(is_open)
 
             ws_status = "CONNECTED" if self.ws_client.is_connected else "DISCONNECTED"
             quote_count = len(self.ws_client.quote_observed_symbols)

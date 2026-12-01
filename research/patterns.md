@@ -90,3 +90,55 @@ S000 took the same move at 12:11, at 112.8: worst −14.65, +20 at 12:50, and it
 | Date | Dir | Level | Entry | Option, ask | Worst | Result |
 |---|---|---|---|---|---|---|
 | 2026-11-30 | Bull | 25865 | 12:07 | 25900CE, 101.35 | −3.6 | ✅ +20 at 12:48 |
+
+---
+
+## C002: Rejection at an OI wall on a lower high (failed retest of a flipped level)
+**Status:** WATCHING · **First seen:** 2026-12-01 · Full data: [example](examples/2026-12-01_C002_bear_26000.md)
+
+L = a level that broke earlier the same day and then flipped (resistance → failed support, or the reverse),
+sitting on the strike with the largest OI on that side within ±100 points. W = the 30 min before the test.
+
+| Step | Rejection down (bearish), buy PE | Rejection up (bullish), buy CE |
+|---|---|---|
+| 1. Level | L broke **up** earlier and failed back below it | L broke **down** earlier and failed back above it |
+| 2. Test | Price retests L from below and makes a **lower high** (≤ L, below the previous swing high) | Price retests L from above and makes a **higher low** |
+| 3. Writers build | **Call OI at L up ≥20%** over W, rising in ≥4 of 6 five-minute steps | **Put OI at L up ≥20%** over W, rising steadily |
+| 4. Sellers, not buyers | Call IV at L not rising (≤ +0.5) | Put IV at L not rising (≤ +0.5) |
+| 5. Writers hold | Call OI at L **doesn't fall** during the test (within 10 points of L) | Put OI at L doesn't fall during the test |
+| 6. PCR vs price | PCR **falls** over W while NIFTY is flat (±15 points) | PCR **rises** over W while NIFTY is flat |
+| 7. Breadth | BankNifty makes a **lower high** on the test, and HDFCBANK or ICICIBANK doesn't make a new high | BankNifty makes a **higher low**, and HDFCBANK or ICICIBANK doesn't make a new low |
+| 8. Trigger | Buy on the **first red 1m close** after the test high | Buy on the **first green 1m close** after the test low |
+| 9. Confirm | Futures trades ≥50% at the bid in the 5 min of the test | Futures trades ≥50% at the ask |
+| Cancel | 1m close above L | 1m close below L |
+| Exit | **Option: −20 stop / +20 target**, out by 15:15 | Same |
+
+Differs from C001: C001 trades a **break** through a level that writers supported; C002 trades a **rejection**
+at a level that writers are defending.
+
+**Today's example (1 Dec, expiry day, bearish, L = 26000):**
+1. 26000 broke up at 09:27 (high 26077 at 09:30), then failed back below it by 09:47–09:51 (writer flip).
+   Highs kept falling: 26077 → 26057 → 26002 (09:57) → **25995 (10:15)**.
+2. Over W (09:48–10:16): 26000 call OI **25.0M → 34.8M (+39%)**, rising at almost every snapshot; IV flat
+   (27.4 → 27.6). 26000 put OI fell 24.5M → 20.7M. PCR **0.992 → 0.854** while NIFTY was flat (26006 → 25993).
+3. On the 10:15 test (NIFTY 25995, 5 points from L), 26000 call OI stayed at **34.8M**: the writers held.
+4. BankNifty's 10:15 high (64305) was below its 09:57 high (64344); ICICIBANK slid (1656.7 → 1652).
+   Futures trades were 52% at the bid in the 10:15 bucket. VIX and futures OI were flat (no signal).
+5. 10:16 closed red, so the entry came at **10:17**: 25950PE at ask **53.9**. Worst **−2.0**, **+20 at 10:23** ✅.
+   NIFTY fell to 25906 by 10:31. The live analyzer printed Bias BEARISH at 10:17:09.
+
+| Snapshot | NIFTY | 26000 CE OI | 26000 CE IV | 26000 PE OI | 25950 CE OI | PCR | Reading |
+|---|---|---|---|---|---|---|---|
+| 09:48 | 26006 | 25.0M | 27.4 | 24.5M | 8.8M | 0.992 | W starts |
+| 09:54 | 25972 | 29.3M | 28.9 | 21.5M | 10.7M | 0.907 | |
+| 10:00 | 25980 | 31.2M | 28.0 | 21.6M | 11.7M | 0.875 | |
+| 10:07 | 25957 | 31.8M | 27.9 | 20.8M | 12.5M | 0.877 | |
+| 10:13 | 25983 | 34.8M | 27.5 | 20.3M | 13.7M | 0.862 | |
+| **10:16** | **25993** | **34.8M** | 27.6 | 20.7M | 14.1M | 0.854 | **test: writers hold** |
+| **Change over W** | −13 | **+39%** | +0.2 | −15% | +60% | **−0.138** | |
+| 10:22 | 25963 | 35.2M | 27.6 | 22.3M | 13.7M | 0.870 | falling |
+| 10:31 | 25912 | 36.0M | 27.6 | 17.6M | 16.7M | 0.824 | low 25906 |
+
+| Date | Dir | Level | Entry | Option, ask | Worst | Result |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | Bear | 26000 | 10:17 | 25950PE, 53.9 | −2.0 | ✅ +20 at 10:23 |

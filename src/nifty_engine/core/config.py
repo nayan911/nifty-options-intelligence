@@ -48,6 +48,14 @@ class Settings(BaseSettings):
     # changes are dominated by positions being closed, so OI/IV analysis switches to the next
     # expiry once the nearest one has less than this many hours left (11:30 on expiry day).
     OPTION_CHAIN_NEXT_EXPIRY_HOURS: float = 4.0
+    # RECORDING ONLY (never analysed live, never affects signals): extra chains saved to
+    # option_chain_snapshots every RECORD_CHAIN_POLL_SECONDS in market hours, nearest expiry.
+    # Strike-level OI has no history, so it can only be collected forward for research.
+    RECORD_EXTRA_CHAINS: list[str] = ["BSE:SENSEX-INDEX", "NSE:NIFTYBANK-INDEX"]
+    # On NIFTY expiry day, keep recording the expiring chain until the close after the
+    # analysis switches to the next expiry (the expiring chain's afternoon OI is the pin/squeeze story).
+    RECORD_EXPIRING_CHAIN: bool = True
+    RECORD_CHAIN_POLL_SECONDS: float = 60.0
 
     # ATM option rotation only when spot is this many points beyond the strike midpoint
     ATM_ROTATION_HYSTERESIS_POINTS: float = 10.0
