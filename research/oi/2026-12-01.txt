@@ -1,0 +1,482 @@
+OI FLOW rebuilt from stored option-chain snapshots, 2026-12-01 (Tuesday, weekly EXPIRY day for 1 Dec)
+Same analyzer the live pipeline used; each line = one chain poll (~60s). Time = poll time (IST).
+NIFTY = last closed 1m spot candle before the poll (after 15:30: the snapshot's spot price).
+Buildup (from each option's own price + OI change): CE SHORT_COVERING, CE LONG_BUILDUP, PE SHORT_BUILDUP, PE LONG_UNWINDING = bullish;
+CE SHORT_BUILDUP, CE LONG_UNWINDING, PE LONG_BUILDUP, PE SHORT_COVERING = bearish. xN = how many near-ATM strikes show it.
+Bias = the analyzer's combined Price+OI read (same as the live 'Price+OI bias').
+CAVEATS:
+- The engine tracked the expiring 1 Dec chain only until 11:29; from 11:30 it polled the 8 Dec chain
+  (OPTION_CHAIN_NEXT_EXPIRY_HOURS=4). The two expiries are separate sections below; analyzer state restarts per section.
+- 1 Dec chain after 11:29 exists only as 3 manual REST checks (not in the DB):
+    12:44  spot ~25928 | PCR 0.857 | calls 355.8M puts 304.8M | 25900 P29.1/C11.0 | 25950 P22.4/C15.1 | 26000 P18.1/C39.3
+    13:34  spot 25922.75 | PCR 0.731 | calls 390.6M puts 285.5M | 25900 P28.8/C24.1 | 25950 P12.8/C26.6 | 26000 P10.3/C48.9 | 25850 P24.4/C7.0
+    14:43  spot 25958.30 | PCR 0.799 | calls 362.2M puts 289.4M | 25900 P35.3/C16.8 | 25950 P21.5/C25.1 | 26000 P14.1/C50.5 | 25850 P27.3/C5.8
+- NIFTY spot froze at 25989.70 from 15:14 to 15:27, then printed 25893.25 (index feed; futures/options kept updating).
+- Lines after 15:30 are post-close and not tradeable signals.
+
+===== Option chain for expiry 2026-12-01 =====
+00:49:37 NIFTY 26150.55 | PCR expiry 1.256 (window 0.707) | Call wall 26500 | Put wall 25800 | MaxPain 25950 | IV@26150 19.45
+00:50:59 NIFTY 26150.55 | PCR expiry 1.256 (window 0.707) | Call wall 26500 | Put wall 25800 | MaxPain 25950 | IV@26150 19.45 dIV +0.00 | Near-ATM OI chg 82s: CE +0 / PE +0 | Bias NEUTRAL
+00:51:45 NIFTY 26150.55 | PCR expiry 1.256 (window 0.707) | Call wall 26500 | Put wall 25800 | MaxPain 25950 | IV@26150 19.45 dIV +0.00 | Near-ATM OI chg 45s: CE +0 / PE +0 | Bias NEUTRAL
+09:03:09 NIFTY 26195.60 | PCR expiry 1.266 (window 0.646) | Call wall 26500 | Put wall 25800 | MaxPain 25950 | IV@26200 19.73 dIV -0.02 | Near-ATM OI chg 29485s: CE -1,282,925 / PE -33,340 | Bias NEUTRAL
+09:15:19 NIFTY 25957.65 | PCR expiry 1.242 (window 1.184) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 32.57 dIV +13.19 | Near-ATM OI chg 730s: CE +2,853,980 [SHORT_BUILDUP x5] / PE +1,393,345 [LONG_BUILDUP x5] | Bias BEARISH
+09:16:20 NIFTY 25970.85 | PCR expiry 1.120 (window 1.043) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 30.01 dIV -2.56 | Near-ATM OI chg 61s: CE +17,658,355 [SHORT_BUILDUP x9] / PE +8,359,130 [LONG_BUILDUP x6] | Bias BEARISH
+09:17:20 NIFTY 25976.15 | PCR expiry 1.084 (window 0.889) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 29.07 dIV -1.08 | Near-ATM OI chg 61s: CE +8,425,625 [LONG_BUILDUP x9] / PE +6,619,080 [SHORT_BUILDUP x8] | Bias BULLISH
+09:18:21 NIFTY 25951.85 | PCR expiry 1.058 (window 1.012) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 28.59 dIV -0.12 | Near-ATM OI chg 61s: CE +8,108,295 [SHORT_BUILDUP x9] / PE +5,137,665 [LONG_BUILDUP x10] | Bias BEARISH
+09:19:22 NIFTY 25989.10 | PCR expiry 1.067 (window 0.903) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 28.24 dIV -0.57 | Near-ATM OI chg 61s: CE +359,125 [LONG_BUILDUP x4] / PE +4,277,065 [SHORT_BUILDUP x10] | Bias BULLISH
+09:20:24 NIFTY 25983.20 | PCR expiry 1.062 (window 1.043) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 27.76 dIV +0.05 | Near-ATM OI chg 62s: CE +4,409,015 [SHORT_BUILDUP x6] / PE +4,516,850 [LONG_BUILDUP x11] | Bias BEARISH
+09:21:25 NIFTY 25953.75 | PCR expiry 1.049 (window 1.031) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 26.75 dIV -1.01 | Near-ATM OI chg 61s: CE +5,964,595 [SHORT_BUILDUP x7] / PE +4,440,605 [SHORT_BUILDUP x5] | Bias BEARISH
+09:22:25 NIFTY 25961.25 | PCR expiry 1.033 (window 1.014) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 27.05 dIV +0.30 | Near-ATM OI chg 61s: CE +5,202,600 [LONG_BUILDUP x8] / PE +3,618,745 [SHORT_BUILDUP x6] | Bias BULLISH
+09:23:26 NIFTY 25976.90 | PCR expiry 1.042 (window 1.031) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 26.17 dIV -0.88 | Near-ATM OI chg 61s: CE +1,222,325 [SHORT_BUILDUP x4] / PE +3,363,165 [SHORT_BUILDUP x5] | Bias NEUTRAL
+09:24:27 NIFTY 25955.40 | PCR expiry 1.039 (window 1.025) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 26.00 dIV -0.17 | Near-ATM OI chg 61s: CE +3,400,995 [SHORT_BUILDUP x6] / PE +3,218,930 [LONG_BUILDUP x7] | Bias BEARISH
+09:25:27 NIFTY 25966.60 | PCR expiry 1.030 (window 1.016) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 25.71 dIV -0.29 | Near-ATM OI chg 61s: CE +3,421,600 [LONG_BUILDUP x6] / PE +2,301,325 [SHORT_BUILDUP x6] | Bias BULLISH
+09:26:29 NIFTY 25966.25 | PCR expiry 1.030 (window 0.898) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 26.17 dIV +0.10 | Near-ATM OI chg 62s: CE +2,971,020 [LONG_BUILDUP x8] / PE +3,546,270 [SHORT_BUILDUP x9] | Bias BULLISH
+09:27:30 NIFTY 25995.05 | PCR expiry 1.051 (window 0.928) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 27.09 dIV +0.92 | Near-ATM OI chg 61s: CE -5,815,550 [SHORT_COVERING x10] / PE -1,159,080 [LONG_UNWINDING x5] | Bias BULLISH
+09:28:30 NIFTY 25997.50 | PCR expiry 1.058 (window 0.940) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 26.98 dIV -0.11 | Near-ATM OI chg 61s: CE +200,785 [SHORT_BUILDUP x4] / PE +2,519,790 [LONG_BUILDUP x8] | Bias BEARISH
+09:29:31 NIFTY 26013.90 | PCR expiry 1.061 (window 0.949) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 27.09 dIV +0.11 | Near-ATM OI chg 61s: CE -474,240 [SHORT_COVERING x4] / PE +880,425 [SHORT_BUILDUP x7] | Bias BULLISH
+09:30:33 NIFTY 26040.10 | PCR expiry 1.089 (window 0.874) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26050 28.96 dIV +1.76 | Near-ATM OI chg 62s: CE -7,465,185 [SHORT_COVERING x10] / PE -435,240 [SHORT_BUILDUP x7] | Bias BULLISH
+09:31:35 NIFTY 26073.95 | PCR expiry 1.113 (window 0.906) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26050 28.78 dIV -0.18 | Near-ATM OI chg 62s: CE -4,623,970 [SHORT_COVERING x7] / PE +3,303,755 [SHORT_BUILDUP x7] | Bias BULLISH
+09:32:36 NIFTY 26063.10 | PCR expiry 1.101 (window 0.903) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 28.01 dIV -0.77 | Near-ATM OI chg 61s: CE +4,788,875 [SHORT_BUILDUP x6] / PE +3,692,260 [LONG_BUILDUP x9] | Bias BEARISH
+09:33:36 NIFTY 26028.35 | PCR expiry 1.086 (window 0.886) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 27.88 dIV -0.13 | Near-ATM OI chg 61s: CE +2,460,575 [SHORT_BUILDUP x5] / PE +605,930 [SHORT_COVERING x5] | Bias BEARISH
+09:34:37 NIFTY 26026.90 | PCR expiry 1.058 (window 0.854) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 28.27 dIV +0.39 | Near-ATM OI chg 61s: CE +6,140,680 [SHORT_BUILDUP x2] / PE +52,910 [LONG_BUILDUP x2] | Bias BEARISH
+09:35:38 NIFTY 26023.40 | PCR expiry 1.033 (window 0.830) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 28.14 dIV -0.13 | Near-ATM OI chg 61s: CE +4,560,010 [SHORT_BUILDUP x9] / PE +248,820 [LONG_BUILDUP x3] | Bias BEARISH
+09:36:38 NIFTY 26036.60 | PCR expiry 1.025 (window 0.824) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 28.50 dIV +0.36 | Near-ATM OI chg 61s: CE +1,984,645 [LONG_BUILDUP x3] / PE +914,940 [SHORT_BUILDUP x3] | Bias BULLISH
+09:37:39 NIFTY 26038.45 | PCR expiry 1.025 (window 0.828) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 28.68 dIV +0.18 | Near-ATM OI chg 61s: CE -186,355 [LONG_BUILDUP x2] / PE +840,905 [SHORT_BUILDUP x5] | Bias BULLISH
+09:38:40 NIFTY 26048.30 | PCR expiry 1.022 (window 0.831) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 28.38 dIV -0.30 | Near-ATM OI chg 61s: CE +713,635 [SHORT_BUILDUP x1] / PE +1,452,750 [LONG_BUILDUP x6] | Bias BEARISH
+09:39:40 NIFTY 26051.30 | PCR expiry 1.025 (window 0.837) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 28.18 dIV -0.20 | Near-ATM OI chg 61s: CE +1,044,030 / PE +2,059,980 [SHORT_BUILDUP x4] | Bias BULLISH
+09:40:41 NIFTY 26051.65 | PCR expiry 1.030 (window 0.848) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 27.69 dIV -0.49 | Near-ATM OI chg 61s: CE +143,000 [LONG_UNWINDING x1] / PE +2,395,575 [LONG_BUILDUP x7] | Bias BEARISH
+09:41:42 NIFTY 26032.00 | PCR expiry 1.034 (window 0.857) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 28.02 dIV +0.33 | Near-ATM OI chg 61s: CE +571,935 [LONG_UNWINDING x2] / PE +1,888,055 [LONG_BUILDUP x3] | Bias BEARISH
+09:42:43 NIFTY 26029.35 | PCR expiry 1.020 (window 0.844) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 27.87 dIV -0.15 | Near-ATM OI chg 61s: CE +3,506,620 [LONG_BUILDUP x7] / PE +430,170 [SHORT_BUILDUP x1] | Bias BULLISH
+09:43:43 NIFTY 26032.95 | PCR expiry 1.015 (window 0.839) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 27.94 dIV +0.07 | Near-ATM OI chg 61s: CE +1,960,790 [SHORT_BUILDUP x3] / PE +862,810 [LONG_BUILDUP x1] | Bias BEARISH
+09:44:44 NIFTY 26028.20 | PCR expiry 1.010 (window 0.838) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 27.60 dIV -0.34 | Near-ATM OI chg 61s: CE -65,715 [SHORT_COVERING x1] / PE -968,435 [LONG_UNWINDING x4] | Bias BULLISH
+09:45:45 NIFTY 26032.85 | PCR expiry 1.007 (window 0.839) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 27.76 dIV +0.16 | Near-ATM OI chg 61s: CE +1,610,570 [SHORT_BUILDUP x2] / PE +1,767,415 [LONG_BUILDUP x6] | Bias BEARISH
+09:46:46 NIFTY 26026.40 | PCR expiry 1.002 (window 0.837) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 27.51 dIV -0.25 | Near-ATM OI chg 61s: CE +1,919,450 [LONG_BUILDUP x4] / PE +1,766,570 [SHORT_BUILDUP x8] | Bias BULLISH
+09:47:47 NIFTY 26036.75 | PCR expiry 0.995 (window 0.834) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26050 27.53 dIV +0.02 | Near-ATM OI chg 61s: CE +1,697,280 [SHORT_BUILDUP x3] / PE +571,935 [LONG_BUILDUP x2] | Bias BEARISH
+09:48:48 NIFTY 26021.40 | PCR expiry 0.992 (window 0.933) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26000 27.38 dIV -0.09 | Near-ATM OI chg 62s: CE -3,158,285 [LONG_UNWINDING x6] / PE -2,702,440 [SHORT_COVERING x6] | Bias BEARISH
+09:49:49 NIFTY 26009.40 | PCR expiry 0.980 (window 0.920) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26000 27.51 dIV +0.13 | Near-ATM OI chg 61s: CE +2,218,515 [SHORT_BUILDUP x5] / PE +31,135 [SHORT_COVERING x5] | Bias BEARISH
+09:50:49 NIFTY 25997.05 | PCR expiry 0.965 (window 0.901) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26000 27.55 dIV +0.04 | Near-ATM OI chg 61s: CE +1,016,405 [LONG_BUILDUP x6] / PE -2,829,775 [LONG_UNWINDING x6] | Bias BULLISH
+09:51:50 NIFTY 25997.65 | PCR expiry 0.952 (window 0.886) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26000 27.54 dIV -0.01 | Near-ATM OI chg 61s: CE +3,253,380 [SHORT_BUILDUP x7] / PE -218,660 [SHORT_COVERING x3] | Bias BEARISH
+09:52:51 NIFTY 25991.35 | PCR expiry 0.947 (window 0.884) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26000 27.19 dIV -0.35 | Near-ATM OI chg 61s: CE +812,760 [SHORT_BUILDUP x2] / PE +156,325 [SHORT_COVERING x3] | Bias BEARISH
+09:53:52 NIFTY 25976.85 | PCR expiry 0.925 (window 0.857) | Call wall 26000 | Put wall 26000 | MaxPain 26000 | IV@26000 27.84 dIV +0.65 | Near-ATM OI chg 61s: CE -613,990 [SHORT_BUILDUP x1] / PE -5,940,480 [SHORT_COVERING x10] | Bias BEARISH
+09:54:52 NIFTY 25977.25 | PCR expiry 0.907 (window 0.944) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@25950 28.05 dIV +1.02 | Near-ATM OI chg 61s: CE +4,171,765 [SHORT_BUILDUP x5] / PE -1,199,250 [SHORT_COVERING x5] | Bias BEARISH
+09:55:53 NIFTY 25972.65 | PCR expiry 0.894 (window 0.822) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26000 28.41 dIV +0.01 | Near-ATM OI chg 61s: CE +2,237,690 [LONG_BUILDUP x4] / PE -247,325 [SHORT_BUILDUP x1] | Bias BULLISH
+09:56:54 NIFTY 25975.85 | PCR expiry 0.883 (window 0.813) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26000 28.23 dIV -0.18 | Near-ATM OI chg 61s: CE +1,152,840 [LONG_BUILDUP x2] / PE -870,675 [LONG_UNWINDING x6] | Bias BULLISH
+09:57:54 NIFTY 25990.40 | PCR expiry 0.880 (window 0.813) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26000 28.00 dIV -0.23 | Near-ATM OI chg 61s: CE +648,440 [SHORT_COVERING x3] / PE +579,865 [SHORT_BUILDUP x1] | Bias BULLISH
+09:58:55 NIFTY 25998.70 | PCR expiry 0.874 (window 0.808) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26000 28.05 dIV +0.05 | Near-ATM OI chg 61s: CE +1,499,810 [SHORT_COVERING x2] / PE +162,175 [SHORT_BUILDUP x1] | Bias BULLISH
+09:59:56 NIFTY 25998.60 | PCR expiry 0.876 (window 0.811) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26000 27.71 dIV -0.34 | Near-ATM OI chg 61s: CE +240,955 [LONG_UNWINDING x1] / PE +1,187,290 [LONG_BUILDUP x5] | Bias BEARISH
+10:00:56 NIFTY 25993.95 | PCR expiry 0.875 (window 0.814) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26000 27.98 dIV +0.27 | Near-ATM OI chg 61s: CE +1,059,825 [SHORT_BUILDUP x2] / PE +1,558,765 [LONG_BUILDUP x4] | Bias BEARISH
+10:01:57 NIFTY 25979.35 | PCR expiry 0.885 (window 0.936) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@25950 27.78 dIV +0.15 | Near-ATM OI chg 61s: CE -985,465 [LONG_UNWINDING x1] / PE +2,213,185 [LONG_BUILDUP x5] | Bias BEARISH
+10:02:58 NIFTY 25969.30 | PCR expiry 0.889 (window 0.837) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26000 27.92 dIV -0.35 | Near-ATM OI chg 61s: CE -889,135 [LONG_BUILDUP x2] / PE +41,340 [LONG_UNWINDING x3] | Bias BULLISH
+10:03:59 NIFTY 25973.45 | PCR expiry 0.891 (window 0.842) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26000 28.09 dIV +0.17 | Near-ATM OI chg 61s: CE +1,092,130 [SHORT_COVERING x2] / PE +1,594,385 [SHORT_BUILDUP x3] | Bias BULLISH
+10:04:59 NIFTY 25977.15 | PCR expiry 0.888 (window 0.945) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@25950 27.52 dIV -0.11 | Near-ATM OI chg 61s: CE +1,048,450 / PE +640,965 | Bias NEUTRAL
+10:06:01 NIFTY 25955.65 | PCR expiry 0.887 (window 0.942) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@25950 27.62 dIV +0.10 | Near-ATM OI chg 61s: CE +842,660 [SHORT_BUILDUP x1] / PE +895,505 [LONG_BUILDUP x1] | Bias BEARISH
+10:07:01 NIFTY 25957.35 | PCR expiry 0.877 (window 0.928) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@25950 27.51 dIV -0.11 | Near-ATM OI chg 61s: CE -795,405 [LONG_BUILDUP x2] / PE -3,969,940 [LONG_UNWINDING x8] | Bias BULLISH
+10:08:02 NIFTY 25961.95 | PCR expiry 0.873 (window 0.923) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 27.27 dIV -0.24 | Near-ATM OI chg 61s: CE +2,774,200 [LONG_BUILDUP x7] / PE +1,368,510 [SHORT_BUILDUP x2] | Bias BULLISH
+10:09:03 NIFTY 25953.90 | PCR expiry 0.872 (window 0.921) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 27.40 dIV +0.13 | Near-ATM OI chg 61s: CE +1,006,655 [LONG_UNWINDING x1] / PE +447,850 [SHORT_COVERING x2] | Bias BEARISH
+10:10:04 NIFTY 25961.40 | PCR expiry 0.874 (window 0.925) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 27.33 dIV -0.07 | Near-ATM OI chg 61s: CE -282,945 [SHORT_COVERING x2] / PE +728,715 [SHORT_BUILDUP x1] | Bias BULLISH
+10:11:04 NIFTY 25964.05 | PCR expiry 0.873 (window 0.926) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 27.50 dIV +0.17 | Near-ATM OI chg 61s: CE +1,633,255 [LONG_BUILDUP x5] / PE +1,622,400 [SHORT_BUILDUP x4] | Bias BULLISH
+10:12:05 NIFTY 25969.10 | PCR expiry 0.871 (window 0.922) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 27.42 dIV -0.08 | Near-ATM OI chg 61s: CE +1,491,425 [LONG_BUILDUP x2] / PE +583,245 [SHORT_BUILDUP x2] | Bias BULLISH
+10:13:06 NIFTY 25983.40 | PCR expiry 0.862 (window 0.808) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 27.51 dIV -0.05 | Near-ATM OI chg 61s: CE +1,237,535 [SHORT_COVERING x2] / PE -1,023,165 [LONG_UNWINDING x5] | Bias BULLISH
+10:14:06 NIFTY 25980.75 | PCR expiry 0.854 (window 0.797) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 27.77 dIV +0.26 | Near-ATM OI chg 61s: CE +1,326,585 [SHORT_BUILDUP x3] / PE -1,218,490 [SHORT_COVERING x3] | Bias BEARISH
+10:15:07 NIFTY 25980.35 | PCR expiry 0.855 (window 0.802) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 27.67 dIV -0.10 | Near-ATM OI chg 61s: CE +1,075,230 [LONG_BUILDUP x1] / PE +1,821,820 [SHORT_BUILDUP x5] | Bias BULLISH
+10:16:08 NIFTY 25992.80 | PCR expiry 0.854 (window 0.800) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 27.64 dIV -0.03 | Near-ATM OI chg 61s: CE +897,650 / PE +425,425 | Bias NEUTRAL
+10:17:09 NIFTY 25984.90 | PCR expiry 0.845 (window 0.790) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 27.63 dIV -0.01 | Near-ATM OI chg 61s: CE +707,655 [LONG_UNWINDING x3] / PE -1,450,930 [SHORT_COVERING x5] | Bias BEARISH
+10:18:10 NIFTY 25978.10 | PCR expiry 0.853 (window 0.802) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@26000 27.66 dIV +0.03 | Near-ATM OI chg 61s: CE -1,156,285 [SHORT_BUILDUP x1] / PE +2,004,860 [LONG_BUILDUP x3] | Bias BEARISH
+10:19:10 NIFTY 25980.05 | PCR expiry 0.857 (window 0.809) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@26000 27.60 dIV -0.06 | Near-ATM OI chg 61s: CE +625,495 [SHORT_BUILDUP x2] / PE +2,180,165 [LONG_BUILDUP x5] | Bias BEARISH
+10:20:12 NIFTY 25968.40 | PCR expiry 0.860 (window 0.916) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@25950 27.17 dIV -0.13 | Near-ATM OI chg 61s: CE -100,360 [LONG_UNWINDING x5] / PE +688,415 [LONG_BUILDUP x2] | Bias BEARISH
+10:21:12 NIFTY 25970.05 | PCR expiry 0.869 (window 0.933) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@25950 26.95 dIV -0.22 | Near-ATM OI chg 61s: CE -2,655,445 [SHORT_COVERING x5] / PE +690,625 | Bias BULLISH
+10:22:13 NIFTY 25966.05 | PCR expiry 0.870 (window 0.933) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@25950 27.18 dIV +0.23 | Near-ATM OI chg 61s: CE +2,022,995 [SHORT_BUILDUP x4] / PE +1,525,160 [LONG_BUILDUP x1] | Bias BEARISH
+10:23:14 NIFTY 25947.20 | PCR expiry 0.871 (window 0.936) | Call wall 26000 | Put wall 25800 | MaxPain 26000 | IV@25950 26.62 dIV -0.56 | Near-ATM OI chg 61s: CE +119,730 / PE +430,690 [LONG_BUILDUP x1] | Bias NEUTRAL
+10:24:14 NIFTY 25933.75 | PCR expiry 0.865 (window 0.925) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 26.96 dIV +0.34 | Near-ATM OI chg 61s: CE -2,477,865 [LONG_UNWINDING x6] / PE -5,029,310 [SHORT_COVERING x7] | Bias BEARISH
+10:25:15 NIFTY 25935.50 | PCR expiry 0.855 (window 0.909) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 26.63 dIV -0.33 | Near-ATM OI chg 61s: CE +1,794,650 [LONG_BUILDUP x6] / PE -2,749,110 [LONG_UNWINDING x7] | Bias BULLISH
+10:26:16 NIFTY 25937.95 | PCR expiry 0.848 (window 0.894) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 26.58 dIV -0.05 | Near-ATM OI chg 61s: CE +2,380,040 [SHORT_BUILDUP x4] / PE -1,037,270 [SHORT_COVERING x6] | Bias BEARISH
+10:27:17 NIFTY 25938.35 | PCR expiry 0.850 (window 0.898) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 26.56 dIV -0.02 | Near-ATM OI chg 61s: CE +2,424,760 [LONG_BUILDUP x4] / PE +2,998,060 [SHORT_BUILDUP x5] | Bias BULLISH
+10:28:17 NIFTY 25946.15 | PCR expiry 0.848 (window 0.892) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.42 dIV -0.14 | Near-ATM OI chg 61s: CE +979,940 / PE -56,355 | Bias NEUTRAL
+10:29:18 NIFTY 25932.60 | PCR expiry 0.840 (window 0.881) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 27.18 dIV +0.76 | Near-ATM OI chg 61s: CE +1,350,505 [SHORT_BUILDUP x1] / PE -927,030 [SHORT_COVERING x1] | Bias BEARISH
+10:30:19 NIFTY 25925.00 | PCR expiry 0.841 (window 0.961) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 27.16 dIV +0.29 | Near-ATM OI chg 61s: CE -1,781,065 [LONG_UNWINDING x3] / PE -927,290 [SHORT_COVERING x5] | Bias BEARISH
+10:31:20 NIFTY 25912.85 | PCR expiry 0.824 (window 0.932) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.85 dIV -0.31 | Near-ATM OI chg 61s: CE +1,748,240 [SHORT_BUILDUP x5] / PE -5,366,725 [SHORT_COVERING x8] | Bias BEARISH
+10:32:21 NIFTY 25914.75 | PCR expiry 0.800 (window 0.892) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25900 26.06 dIV -0.79 | Near-ATM OI chg 61s: CE +2,639,325 [LONG_BUILDUP x7] / PE -6,490,055 [LONG_UNWINDING x9] | Bias BULLISH
+10:33:21 NIFTY 25933.20 | PCR expiry 0.786 (window 0.800) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 26.17 dIV -0.01 | Near-ATM OI chg 61s: CE +3,558,555 [LONG_BUILDUP x6] / PE -1,278,030 [LONG_UNWINDING x5] | Bias BULLISH
+10:34:23 NIFTY 25942.95 | PCR expiry 0.789 (window 0.804) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25950 26.10 dIV -0.07 | Near-ATM OI chg 61s: CE +2,594,540 [LONG_BUILDUP x4] / PE +2,751,385 [SHORT_BUILDUP x4] | Bias BULLISH
+10:35:24 NIFTY 25936.90 | PCR expiry 0.791 (window 0.808) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.58 dIV +0.48 | Near-ATM OI chg 61s: CE +563,095 [LONG_UNWINDING x3] / PE +1,345,825 [LONG_BUILDUP x3] | Bias BEARISH
+10:36:24 NIFTY 25930.20 | PCR expiry 0.798 (window 0.891) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.40 dIV -0.14 | Near-ATM OI chg 61s: CE +637,325 [SHORT_BUILDUP x1] / PE +3,219,515 [LONG_BUILDUP x6] | Bias BEARISH
+10:37:25 NIFTY 25923.95 | PCR expiry 0.801 (window 0.824) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.31 dIV -0.72 | Near-ATM OI chg 61s: CE -50,765 [LONG_BUILDUP x1] / PE +666,250 [SHORT_BUILDUP x1] | Bias BULLISH
+10:38:26 NIFTY 25931.20 | PCR expiry 0.799 (window 0.819) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.28 dIV -0.03 | Near-ATM OI chg 61s: CE +1,824,810 [LONG_BUILDUP x6] / PE +409,370 | Bias BULLISH
+10:39:26 NIFTY 25938.00 | PCR expiry 0.796 (window 0.813) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.24 dIV -0.04 | Near-ATM OI chg 61s: CE +1,466,790 [LONG_BUILDUP x2] / PE -299,910 [LONG_UNWINDING x3] | Bias BULLISH
+10:40:27 NIFTY 25939.35 | PCR expiry 0.794 (window 0.810) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.32 dIV +0.08 | Near-ATM OI chg 61s: CE +1,654,770 [LONG_BUILDUP x2] / PE +895,180 [SHORT_BUILDUP x1] | Bias BULLISH
+10:41:28 NIFTY 25943.90 | PCR expiry 0.785 (window 0.796) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.23 dIV -0.09 | Near-ATM OI chg 61s: CE +581,945 [SHORT_COVERING x2] / PE -2,971,540 [LONG_UNWINDING x7] | Bias BULLISH
+10:42:29 NIFTY 25945.50 | PCR expiry 0.782 (window 0.791) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.26 dIV +0.03 | Near-ATM OI chg 61s: CE +91,455 [LONG_UNWINDING x2] / PE -1,304,225 [SHORT_COVERING x3] | Bias BEARISH
+10:43:29 NIFTY 25941.00 | PCR expiry 0.791 (window 0.806) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.49 dIV +0.23 | Near-ATM OI chg 61s: CE -1,349,400 [LONG_UNWINDING x4] / PE +2,561,260 [LONG_BUILDUP x6] | Bias BEARISH
+10:44:30 NIFTY 25929.60 | PCR expiry 0.801 (window 0.824) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.40 dIV -0.09 | Near-ATM OI chg 61s: CE -1,196,975 [LONG_BUILDUP x1] / PE +3,042,260 [SHORT_BUILDUP x8] | Bias BULLISH
+10:45:30 NIFTY 25927.00 | PCR expiry 0.809 (window 0.837) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.73 dIV +0.33 | Near-ATM OI chg 61s: CE +84,175 [SHORT_BUILDUP x1] / PE +2,601,755 [LONG_BUILDUP x3] | Bias BEARISH
+10:46:31 NIFTY 25923.15 | PCR expiry 0.812 (window 0.839) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.46 dIV -0.27 | Near-ATM OI chg 61s: CE +538,005 [LONG_BUILDUP x1] / PE +994,435 [SHORT_BUILDUP x1] | Bias BULLISH
+10:47:32 NIFTY 25928.55 | PCR expiry 0.809 (window 0.836) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25950 26.71 dIV +0.25 | Near-ATM OI chg 61s: CE +194,545 / PE -987,350 [SHORT_COVERING x1] | Bias NEUTRAL
+10:48:32 NIFTY 25918.70 | PCR expiry 0.807 (window 0.902) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.54 dIV +0.04 | Near-ATM OI chg 61s: CE +1,489,475 [SHORT_BUILDUP x2] / PE +517,335 | Bias BEARISH
+10:49:34 NIFTY 25916.00 | PCR expiry 0.808 (window 0.903) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.27 dIV -0.27 | Near-ATM OI chg 61s: CE -257,400 [SHORT_BUILDUP x2] / PE +29,185 [LONG_BUILDUP x2] | Bias BEARISH
+10:50:35 NIFTY 25910.25 | PCR expiry 0.809 (window 0.904) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.05 dIV -0.22 | Near-ATM OI chg 61s: CE -196,365 [SHORT_BUILDUP x1] / PE -546,455 [SHORT_COVERING x5] | Bias BEARISH
+10:51:35 NIFTY 25902.45 | PCR expiry 0.808 (window 0.905) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.23 dIV +0.18 | Near-ATM OI chg 61s: CE -217,100 [LONG_BUILDUP x6] / PE -320,580 [LONG_UNWINDING x4] | Bias BULLISH
+10:52:36 NIFTY 25904.10 | PCR expiry 0.802 (window 0.897) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.26 dIV +0.03 | Near-ATM OI chg 61s: CE +1,259,830 [SHORT_BUILDUP x3] / PE -1,452,880 [SHORT_COVERING x5] | Bias BEARISH
+10:53:37 NIFTY 25911.40 | PCR expiry 0.801 (window 0.894) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.18 dIV -0.08 | Near-ATM OI chg 61s: CE +2,465,775 [LONG_BUILDUP x6] / PE +1,363,440 [SHORT_BUILDUP x1] | Bias BULLISH
+10:54:37 NIFTY 25913.70 | PCR expiry 0.797 (window 0.888) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.19 dIV +0.01 | Near-ATM OI chg 61s: CE +820,885 [LONG_UNWINDING x1] / PE -642,460 | Bias NEUTRAL
+10:55:38 NIFTY 25911.55 | PCR expiry 0.796 (window 0.887) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.26 dIV +0.07 | Near-ATM OI chg 61s: CE +954,590 [LONG_BUILDUP x3] / PE +225,485 | Bias BULLISH
+10:56:39 NIFTY 25915.90 | PCR expiry 0.794 (window 0.883) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.17 dIV -0.09 | Near-ATM OI chg 61s: CE +730,145 [SHORT_BUILDUP x4] / PE -625,560 [SHORT_COVERING x2] | Bias BEARISH
+10:57:39 NIFTY 25917.40 | PCR expiry 0.792 (window 0.880) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.36 dIV +0.19 | Near-ATM OI chg 61s: CE +1,063,335 [SHORT_COVERING x5] / PE +520,390 | Bias BULLISH
+10:58:40 NIFTY 25912.20 | PCR expiry 0.794 (window 0.883) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.21 dIV -0.15 | Near-ATM OI chg 61s: CE +330,135 [SHORT_BUILDUP x1] / PE +970,385 [LONG_BUILDUP x2] | Bias BEARISH
+10:59:41 NIFTY 25906.15 | PCR expiry 0.804 (window 0.899) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.38 dIV +0.17 | Near-ATM OI chg 61s: CE -1,415,440 [SHORT_COVERING x1] / PE +2,033,005 [SHORT_BUILDUP x2] | Bias BULLISH
+11:00:42 NIFTY 25901.90 | PCR expiry 0.804 (window 0.900) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.04 dIV -0.34 | Near-ATM OI chg 61s: CE +351,715 [SHORT_BUILDUP x2] / PE +185,900 [LONG_BUILDUP x2] | Bias BEARISH
+11:01:43 NIFTY 25900.40 | PCR expiry 0.803 (window 0.894) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 25.69 dIV -0.35 | Near-ATM OI chg 61s: CE +843,050 [LONG_BUILDUP x6] / PE -719,225 [LONG_UNWINDING x3] | Bias BULLISH
+11:02:43 NIFTY 25907.00 | PCR expiry 0.804 (window 0.894) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.10 dIV +0.41 | Near-ATM OI chg 61s: CE +470,340 [LONG_UNWINDING x2] / PE -55,315 [SHORT_COVERING x3] | Bias BEARISH
+11:03:44 NIFTY 25898.95 | PCR expiry 0.811 (window 0.902) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 25.93 dIV -0.17 | Near-ATM OI chg 61s: CE -696,735 [SHORT_BUILDUP x1] / PE +855,400 [LONG_BUILDUP x3] | Bias BEARISH
+11:04:45 NIFTY 25895.10 | PCR expiry 0.812 (window 0.903) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 25.74 dIV -0.19 | Near-ATM OI chg 61s: CE -15,080 [LONG_BUILDUP x1] / PE -155,610 [LONG_UNWINDING x2] | Bias BULLISH
+11:05:45 NIFTY 25904.20 | PCR expiry 0.807 (window 0.894) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.13 dIV +0.39 | Near-ATM OI chg 61s: CE +2,682,485 [LONG_BUILDUP x5] / PE +397,670 [LONG_UNWINDING x2] | Bias BULLISH
+11:06:46 NIFTY 25911.80 | PCR expiry 0.808 (window 0.895) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.16 dIV +0.03 | Near-ATM OI chg 61s: CE +667,225 / PE +1,003,340 [LONG_BUILDUP x1] | Bias NEUTRAL
+11:07:47 NIFTY 25909.30 | PCR expiry 0.810 (window 0.897) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.23 dIV +0.07 | Near-ATM OI chg 61s: CE +532,480 / PE +1,150,630 [SHORT_BUILDUP x2] | Bias BULLISH
+11:08:47 NIFTY 25907.80 | PCR expiry 0.813 (window 0.902) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.32 dIV +0.09 | Near-ATM OI chg 61s: CE +336,440 / PE +1,136,525 | Bias NEUTRAL
+11:09:48 NIFTY 25904.85 | PCR expiry 0.817 (window 0.907) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.30 dIV -0.02 | Near-ATM OI chg 61s: CE -600,405 [SHORT_BUILDUP x2] / PE +719,290 [LONG_BUILDUP x1] | Bias BEARISH
+11:10:49 NIFTY 25898.60 | PCR expiry 0.816 (window 0.905) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.25 dIV -0.05 | Near-ATM OI chg 61s: CE +354,315 [LONG_BUILDUP x3] / PE -405,275 [LONG_UNWINDING x1] | Bias BULLISH
+11:11:50 NIFTY 25903.20 | PCR expiry 0.814 (window 0.903) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.54 dIV +0.29 | Near-ATM OI chg 61s: CE +902,980 / PE +402,675 | Bias NEUTRAL
+11:12:50 NIFTY 25904.50 | PCR expiry 0.806 (window 0.889) | Call wall 26000 | Put wall 25800 | MaxPain 25950 | IV@25900 26.28 dIV -0.26 | Near-ATM OI chg 61s: CE +525,785 [LONG_BUILDUP x2] / PE -2,437,240 [LONG_UNWINDING x4] | Bias BULLISH
+11:13:51 NIFTY 25913.45 | PCR expiry 0.795 (window 0.870) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 26.24 dIV -0.04 | Near-ATM OI chg 61s: CE +1,600,820 / PE -2,927,145 [LONG_UNWINDING x3] | Bias BULLISH
+11:14:52 NIFTY 25916.55 | PCR expiry 0.791 (window 0.865) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 26.24 dIV +0.00 | Near-ATM OI chg 61s: CE +1,681,875 [SHORT_BUILDUP x1] / PE +264,030 [LONG_BUILDUP x2] | Bias BEARISH
+11:15:52 NIFTY 25910.45 | PCR expiry 0.795 (window 0.873) | Call wall 26000 | Put wall 25900 | MaxPain 25950 | IV@25900 26.17 dIV -0.07 | Near-ATM OI chg 61s: CE -944,840 [LONG_UNWINDING x2] / PE +990,080 [LONG_BUILDUP x1] | Bias BEARISH
+11:16:53 NIFTY 25906.30 | PCR expiry 0.793 (window 0.868) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 26.33 dIV +0.16 | Near-ATM OI chg 61s: CE +1,344,655 [LONG_BUILDUP x2] / PE -13,325 | Bias BULLISH
+11:17:54 NIFTY 25918.25 | PCR expiry 0.781 (window 0.849) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 26.50 dIV +0.17 | Near-ATM OI chg 61s: CE +2,036,125 [SHORT_BUILDUP x1] / PE -2,413,840 [SHORT_COVERING x6] | Bias BEARISH
+11:18:55 NIFTY 25916.00 | PCR expiry 0.782 (window 0.851) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 26.33 dIV -0.17 | Near-ATM OI chg 61s: CE -64,090 [LONG_UNWINDING x1] / PE +518,310 | Bias NEUTRAL
+11:19:56 NIFTY 25916.55 | PCR expiry 0.780 (window 0.847) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 26.32 dIV -0.01 | Near-ATM OI chg 61s: CE +1,477,905 [SHORT_BUILDUP x1] / PE +560,560 | Bias NEUTRAL
+11:20:56 NIFTY 25912.60 | PCR expiry 0.783 (window 0.853) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 26.07 dIV -0.25 | Near-ATM OI chg 61s: CE -1,547,130 [LONG_UNWINDING x3] / PE +131,040 | Bias BEARISH
+11:21:57 NIFTY 25906.50 | PCR expiry 0.794 (window 0.873) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 25.83 dIV -0.24 | Near-ATM OI chg 61s: CE -5,321,615 [LONG_UNWINDING x6] / PE -87,295 [SHORT_COVERING x3] | Bias BEARISH
+11:22:58 NIFTY 25883.35 | PCR expiry 0.798 (window 0.879) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 25.56 dIV -0.27 | Near-ATM OI chg 61s: CE +604,175 [LONG_BUILDUP x3] / PE +618,280 [LONG_UNWINDING x5] | Bias BULLISH
+11:23:59 NIFTY 25892.50 | PCR expiry 0.799 (window 0.881) | Call wall 26000 | Put wall 25800 | MaxPain 25900 | IV@25900 25.62 dIV +0.06 | Near-ATM OI chg 61s: CE +996,905 [SHORT_COVERING x1] / PE +1,498,705 [SHORT_BUILDUP x3] | Bias BULLISH
+11:25:00 NIFTY 25898.70 | PCR expiry 0.799 (window 0.881) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 25.82 dIV +0.20 | Near-ATM OI chg 61s: CE +962,000 / PE +1,049,750 | Bias NEUTRAL
+11:26:01 NIFTY 25889.25 | PCR expiry 0.803 (window 0.886) | Call wall 26000 | Put wall 25900 | MaxPain 25900 | IV@25900 25.60 dIV -0.22 | Near-ATM OI chg 61s: CE +78,585 / PE +1,184,170 [LONG_BUILDUP x1] | Bias NEUTRAL
+11:27:02 NIFTY 25875.45 | PCR expiry 0.796 (window 0.951) | Call wall 26000 | Put wall 25800 | MaxPain 25900 | IV@25850 24.78 dIV -0.15 | Near-ATM OI chg 61s: CE +277,940 [SHORT_BUILDUP x6] / PE -3,090,490 [SHORT_COVERING x6] | Bias BEARISH
+11:28:02 NIFTY 25878.85 | PCR expiry 0.786 (window 0.858) | Call wall 26000 | Put wall 25800 | MaxPain 25900 | IV@25900 24.92 dIV -0.57 | Near-ATM OI chg 61s: CE +2,185,040 [LONG_BUILDUP x6] / PE -2,473,705 [LONG_UNWINDING x7] | Bias BULLISH
+11:29:03 NIFTY 25866.50 | PCR expiry 0.775 (window 0.912) | Call wall 26000 | Put wall 25800 | MaxPain 25900 | IV@25850 24.09 dIV -0.41 | Near-ATM OI chg 61s: CE +2,022,085 [SHORT_BUILDUP x6] / PE -2,632,890 [SHORT_COVERING x6] | Bias BEARISH
+
+===== Option chain for expiry 2026-12-08 =====
+11:30:04 NIFTY 25873.50 | PCR expiry 0.882 (window 1.072) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25850 15.58
+11:31:04 NIFTY 25876.45 | PCR expiry 0.879 (window 0.967) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.56 dIV -0.06 | Near-ATM OI chg 61s: CE +148,525 [LONG_BUILDUP x1] / PE +27,885 [SHORT_BUILDUP x1] | Bias NEUTRAL
+11:32:05 NIFTY 25880.05 | PCR expiry 0.878 (window 0.965) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.53 dIV -0.03 | Near-ATM OI chg 61s: CE +25,350 / PE +11,440 [LONG_UNWINDING x1] | Bias NEUTRAL
+11:33:06 NIFTY 25889.00 | PCR expiry 0.877 (window 0.965) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.48 dIV -0.05 | Near-ATM OI chg 61s: CE +19,890 / PE +20,475 | Bias NEUTRAL
+11:34:07 NIFTY 25895.05 | PCR expiry 0.877 (window 0.965) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.55 dIV +0.07 | Near-ATM OI chg 61s: CE -14,235 / PE -15,795 | Bias NEUTRAL
+11:35:07 NIFTY 25885.90 | PCR expiry 0.876 (window 0.963) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.58 dIV +0.03 | Near-ATM OI chg 61s: CE +26,520 / PE +16,705 | Bias NEUTRAL
+11:36:08 NIFTY 25881.85 | PCR expiry 0.875 (window 0.961) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.55 dIV -0.03 | Near-ATM OI chg 61s: CE +28,405 / PE +29,055 | Bias NEUTRAL
+11:37:09 NIFTY 25893.25 | PCR expiry 0.876 (window 0.961) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.55 dIV +0.00 | Near-ATM OI chg 61s: CE +32,110 [LONG_BUILDUP x1] / PE +29,510 | Bias NEUTRAL
+11:38:10 NIFTY 25896.50 | PCR expiry 0.875 (window 0.962) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.49 dIV -0.06 | Near-ATM OI chg 61s: CE -12,090 / PE +2,340 | Bias NEUTRAL
+11:39:11 NIFTY 25894.20 | PCR expiry 0.875 (window 0.961) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.55 dIV +0.06 | Near-ATM OI chg 61s: CE +14,495 / PE +26,975 | Bias NEUTRAL
+11:40:12 NIFTY 25895.55 | PCR expiry 0.875 (window 0.963) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.55 dIV +0.00 | Near-ATM OI chg 61s: CE -6,955 / PE +40,040 | Bias NEUTRAL
+11:41:12 NIFTY 25877.80 | PCR expiry 0.874 (window 0.963) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.54 dIV -0.01 | Near-ATM OI chg 61s: CE +30,550 / PE +13,390 [LONG_BUILDUP x1] | Bias NEUTRAL
+11:42:13 NIFTY 25873.25 | PCR expiry 0.873 (window 1.059) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25850 15.54 dIV +0.05 | Near-ATM OI chg 61s: CE +58,370 / PE +2,925 [SHORT_COVERING x1] | Bias BEARISH
+11:43:14 NIFTY 25869.90 | PCR expiry 0.874 (window 1.059) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25850 15.55 dIV +0.01 | Near-ATM OI chg 61s: CE +33,930 / PE +24,635 | Bias NEUTRAL
+11:44:15 NIFTY 25872.45 | PCR expiry 0.874 (window 0.960) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.53 dIV -0.03 | Near-ATM OI chg 61s: CE +37,375 / PE +24,310 [SHORT_BUILDUP x1] | Bias NEUTRAL
+11:45:15 NIFTY 25884.30 | PCR expiry 0.874 (window 0.960) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.55 dIV +0.02 | Near-ATM OI chg 61s: CE +32,955 / PE +8,580 | Bias NEUTRAL
+11:46:16 NIFTY 25884.15 | PCR expiry 0.874 (window 0.959) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.55 dIV +0.00 | Near-ATM OI chg 61s: CE +41,860 / PE +33,800 | Bias NEUTRAL
+11:47:17 NIFTY 25876.90 | PCR expiry 0.875 (window 1.058) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25850 15.58 dIV +0.05 | Near-ATM OI chg 61s: CE +13,390 / PE +26,520 [SHORT_COVERING x1] | Bias NEUTRAL
+11:48:18 NIFTY 25875.40 | PCR expiry 0.875 (window 0.960) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.57 dIV -0.04 | Near-ATM OI chg 61s: CE +28,535 / PE +36,855 | Bias NEUTRAL
+11:49:18 NIFTY 25879.65 | PCR expiry 0.874 (window 0.960) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.53 dIV -0.04 | Near-ATM OI chg 61s: CE +58,955 [LONG_BUILDUP x1] / PE +3,185 | Bias NEUTRAL
+11:50:19 NIFTY 25885.80 | PCR expiry 0.874 (window 0.961) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.55 dIV +0.02 | Near-ATM OI chg 61s: CE +20,995 / PE +7,215 | Bias NEUTRAL
+11:51:20 NIFTY 25881.30 | PCR expiry 0.875 (window 0.961) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.52 dIV -0.03 | Near-ATM OI chg 61s: CE +33,670 / PE +6,695 | Bias NEUTRAL
+11:52:20 NIFTY 25882.40 | PCR expiry 0.874 (window 0.960) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.53 dIV +0.01 | Near-ATM OI chg 61s: CE +30,290 / PE +11,570 | Bias NEUTRAL
+11:53:21 NIFTY 25883.30 | PCR expiry 0.872 (window 0.956) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.53 dIV +0.00 | Near-ATM OI chg 61s: CE +45,825 / PE +15,860 | Bias NEUTRAL
+11:54:22 NIFTY 25876.85 | PCR expiry 0.873 (window 0.955) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.54 dIV +0.01 | Near-ATM OI chg 61s: CE +24,960 / PE -1,300 | Bias NEUTRAL
+11:55:23 NIFTY 25885.75 | PCR expiry 0.872 (window 0.953) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.54 dIV +0.00 | Near-ATM OI chg 61s: CE +18,460 / PE +8,645 | Bias NEUTRAL
+11:56:23 NIFTY 25880.60 | PCR expiry 0.871 (window 0.951) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.56 dIV +0.02 | Near-ATM OI chg 61s: CE +64,610 / PE +20,280 | Bias NEUTRAL
+11:57:24 NIFTY 25885.80 | PCR expiry 0.870 (window 0.950) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.60 dIV +0.04 | Near-ATM OI chg 61s: CE +9,750 / PE +12,610 | Bias NEUTRAL
+11:58:25 NIFTY 25889.25 | PCR expiry 0.870 (window 0.950) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.53 dIV -0.07 | Near-ATM OI chg 61s: CE +9,165 / PE +20,475 | Bias NEUTRAL
+11:59:25 NIFTY 25887.55 | PCR expiry 0.870 (window 0.949) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.59 dIV +0.06 | Near-ATM OI chg 61s: CE +7,670 / PE -2,665 | Bias NEUTRAL
+12:00:26 NIFTY 25883.20 | PCR expiry 0.872 (window 0.946) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.56 dIV -0.03 | Near-ATM OI chg 61s: CE +96,395 [SHORT_BUILDUP x1] / PE +10,530 | Bias NEUTRAL
+12:01:27 NIFTY 25882.35 | PCR expiry 0.875 (window 0.945) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.53 dIV -0.03 | Near-ATM OI chg 61s: CE +40,040 / PE +3,835 [LONG_UNWINDING x1] | Bias NEUTRAL
+12:02:28 NIFTY 25880.15 | PCR expiry 0.876 (window 0.942) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.53 dIV +0.00 | Near-ATM OI chg 61s: CE +54,340 / PE -1,820 | Bias NEUTRAL
+12:03:29 NIFTY 25885.70 | PCR expiry 0.876 (window 0.942) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.54 dIV +0.01 | Near-ATM OI chg 61s: CE +12,870 / PE +13,585 | Bias NEUTRAL
+12:04:29 NIFTY 25888.55 | PCR expiry 0.876 (window 0.943) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.55 dIV +0.01 | Near-ATM OI chg 61s: CE +10,335 / PE +4,290 | Bias NEUTRAL
+12:05:30 NIFTY 25893.50 | PCR expiry 0.877 (window 0.940) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.39 dIV -0.16 | Near-ATM OI chg 61s: CE -6,305 / PE -46,085 [LONG_UNWINDING x1] | Bias NEUTRAL
+12:06:31 NIFTY 25903.65 | PCR expiry 0.876 (window 0.940) | Call wall 26000 | Put wall 25500 | MaxPain 25900 | IV@25900 15.39 dIV +0.00 | Near-ATM OI chg 61s: CE -61,425 [SHORT_COVERING x2] / PE -40,300 [SHORT_BUILDUP x1] | Bias BULLISH
+12:08:13 NIFTY 25910.55 | PCR expiry 0.875 (window 0.940) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.45 dIV +0.06 | Near-ATM OI chg 102s: CE +63,310 / PE +50,830 | Bias NEUTRAL
+12:08:33 NIFTY 25910.55 | PCR expiry 0.875 (window 0.940) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.45 dIV +0.00 | Near-ATM OI chg 20s: CE +0 / PE +0 | Bias NEUTRAL
+12:09:35 NIFTY 25930.60 | PCR expiry 0.878 (window 0.859) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.31 dIV -0.16 | Near-ATM OI chg 62s: CE -162,305 [SHORT_COVERING x2] / PE -5,850 [LONG_UNWINDING x1] | Bias BULLISH
+12:10:37 NIFTY 25923.95 | PCR expiry 0.881 (window 0.864) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.39 dIV +0.08 | Near-ATM OI chg 62s: CE -92,235 [SHORT_COVERING x1] / PE +17,485 | Bias NEUTRAL
+12:11:39 NIFTY 25928.70 | PCR expiry 0.884 (window 0.956) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.38 dIV -0.03 | Near-ATM OI chg 62s: CE +50,635 / PE +77,870 [LONG_BUILDUP x1] | Bias NEUTRAL
+12:12:45 NIFTY 25911.65 | PCR expiry 0.886 (window 0.961) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.43 dIV +0.05 | Near-ATM OI chg 66s: CE +6,435 / PE +84,955 [SHORT_BUILDUP x1] | Bias NEUTRAL
+12:13:46 NIFTY 25919.80 | PCR expiry 0.885 (window 0.870) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.50 dIV +0.03 | Near-ATM OI chg 61s: CE +37,440 / PE +21,515 | Bias NEUTRAL
+12:14:49 NIFTY 25925.60 | PCR expiry 0.887 (window 0.870) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.42 dIV -0.08 | Near-ATM OI chg 63s: CE +45,955 / PE +12,090 | Bias NEUTRAL
+12:15:50 NIFTY 25935.00 | PCR expiry 0.890 (window 0.873) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.35 dIV -0.07 | Near-ATM OI chg 61s: CE -38,155 / PE +12,675 | Bias NEUTRAL
+12:16:50 NIFTY 25946.60 | PCR expiry 0.895 (window 0.882) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.20 dIV -0.15 | Near-ATM OI chg 61s: CE -216,840 [SHORT_COVERING x4] / PE +6,825 | Bias BULLISH
+12:17:53 NIFTY 25984.05 | PCR expiry 0.907 (window 0.799) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.19 dIV -0.03 | Near-ATM OI chg 62s: CE -516,230 [SHORT_COVERING x11] / PE +57,330 [SHORT_BUILDUP x4] | Bias BULLISH
+12:18:53 NIFTY 25989.70 | PCR expiry 0.917 (window 0.819) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.25 dIV +0.06 | Near-ATM OI chg 61s: CE -537,550 [LONG_UNWINDING x9] / PE -39,325 [LONG_BUILDUP x2] | Bias BEARISH
+12:19:54 NIFTY 25987.95 | PCR expiry 0.920 (window 0.822) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.28 dIV +0.03 | Near-ATM OI chg 61s: CE -80,015 [LONG_UNWINDING x2] / PE +38,805 [LONG_BUILDUP x1] | Bias BEARISH
+12:20:55 NIFTY 25979.35 | PCR expiry 0.920 (window 0.826) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.30 dIV +0.02 | Near-ATM OI chg 61s: CE +16,900 [SHORT_COVERING x1] / PE +73,775 | Bias NEUTRAL
+12:21:56 NIFTY 25983.95 | PCR expiry 0.921 (window 0.943) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.24 dIV -0.09 | Near-ATM OI chg 61s: CE +46,670 / PE +41,600 [SHORT_COVERING x1] | Bias BEARISH
+12:23:01 NIFTY 25989.75 | PCR expiry 0.921 (window 0.829) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.28 dIV +0.09 | Near-ATM OI chg 66s: CE -11,310 / PE -390 [LONG_UNWINDING x1] | Bias NEUTRAL
+12:24:02 NIFTY 26003.80 | PCR expiry 0.922 (window 0.831) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.21 dIV -0.07 | Near-ATM OI chg 61s: CE +780 / PE +57,785 [SHORT_BUILDUP x2] | Bias BULLISH
+12:25:03 NIFTY 26017.45 | PCR expiry 0.925 (window 0.837) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.26 dIV +0.05 | Near-ATM OI chg 61s: CE -193,570 [SHORT_COVERING x3] / PE -46,280 | Bias BULLISH
+12:26:05 NIFTY 26016.25 | PCR expiry 0.933 (window 0.851) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.31 dIV +0.05 | Near-ATM OI chg 62s: CE -172,705 [LONG_UNWINDING x2] / PE +29,445 [LONG_BUILDUP x1] | Bias BEARISH
+12:27:06 NIFTY 26012.60 | PCR expiry 0.935 (window 0.856) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.29 dIV -0.02 | Near-ATM OI chg 61s: CE -28,925 / PE +27,755 | Bias NEUTRAL
+12:28:07 NIFTY 26002.40 | PCR expiry 0.936 (window 0.858) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.26 dIV -0.03 | Near-ATM OI chg 61s: CE -19,500 / PE +17,420 | Bias NEUTRAL
+12:29:08 NIFTY 26008.00 | PCR expiry 0.936 (window 0.859) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.23 dIV -0.03 | Near-ATM OI chg 61s: CE -3,835 / PE +15,535 | Bias NEUTRAL
+12:30:18 NIFTY 25989.45 | PCR expiry 0.936 (window 0.857) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.33 dIV +0.10 | Near-ATM OI chg 70s: CE +19,110 [SHORT_BUILDUP x1] / PE -27,820 [LONG_BUILDUP x2] | Bias BEARISH
+12:31:18 NIFTY 25987.35 | PCR expiry 0.936 (window 0.856) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.29 dIV -0.04 | Near-ATM OI chg 61s: CE +39,065 [SHORT_BUILDUP x1] / PE -11,830 | Bias NEUTRAL
+12:32:19 NIFTY 25974.35 | PCR expiry 0.935 (window 0.857) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.29 dIV +0.00 | Near-ATM OI chg 61s: CE +2,145 / PE -5,915 [LONG_BUILDUP x1] | Bias NEUTRAL
+12:33:20 NIFTY 25969.70 | PCR expiry 0.936 (window 0.860) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.27 dIV -0.02 | Near-ATM OI chg 61s: CE +11,895 / PE -10,855 | Bias NEUTRAL
+12:34:29 NIFTY 25981.80 | PCR expiry 0.938 (window 0.861) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.29 dIV +0.02 | Near-ATM OI chg 68s: CE +56,940 / PE +76,830 [SHORT_BUILDUP x1] | Bias NEUTRAL
+12:35:30 NIFTY 25980.90 | PCR expiry 0.939 (window 0.863) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.22 dIV -0.07 | Near-ATM OI chg 61s: CE +54,665 / PE +40,625 [SHORT_BUILDUP x1] | Bias NEUTRAL
+12:36:31 NIFTY 25982.85 | PCR expiry 0.942 (window 0.870) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 15.14 dIV -0.08 | Near-ATM OI chg 61s: CE +11,700 / PE +39,715 | Bias NEUTRAL
+12:37:32 NIFTY 25969.70 | PCR expiry 0.947 (window 1.007) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.14 dIV -0.04 | Near-ATM OI chg 61s: CE +37,050 [LONG_UNWINDING x1] / PE +59,215 [LONG_BUILDUP x1] | Bias BEARISH
+12:38:33 NIFTY 25966.55 | PCR expiry 0.948 (window 1.007) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.18 dIV +0.04 | Near-ATM OI chg 61s: CE +780 / PE +26,650 [LONG_BUILDUP x1] | Bias NEUTRAL
+12:39:34 NIFTY 25964.00 | PCR expiry 0.946 (window 1.001) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.13 dIV -0.05 | Near-ATM OI chg 61s: CE +67,080 / PE -16,575 | Bias NEUTRAL
+12:40:34 NIFTY 25946.65 | PCR expiry 0.944 (window 0.996) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.15 dIV +0.02 | Near-ATM OI chg 61s: CE +20,020 [SHORT_BUILDUP x1] / PE -76,895 [SHORT_COVERING x1] | Bias BEARISH
+12:41:35 NIFTY 25951.65 | PCR expiry 0.942 (window 0.991) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.27 dIV +0.12 | Near-ATM OI chg 61s: CE +122,915 [LONG_BUILDUP x1] / PE +11,765 [LONG_BUILDUP x1] | Bias NEUTRAL
+12:42:36 NIFTY 25961.35 | PCR expiry 0.941 (window 0.988) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.28 dIV +0.01 | Near-ATM OI chg 61s: CE +33,865 / PE +3,900 | Bias NEUTRAL
+12:43:37 NIFTY 25948.55 | PCR expiry 0.939 (window 0.985) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.27 dIV -0.01 | Near-ATM OI chg 61s: CE +49,140 / PE -9,035 | Bias NEUTRAL
+12:44:37 NIFTY 25951.35 | PCR expiry 0.939 (window 0.984) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.25 dIV -0.02 | Near-ATM OI chg 61s: CE +49,010 [SHORT_BUILDUP x1] / PE +56,680 | Bias NEUTRAL
+12:45:38 NIFTY 25940.00 | PCR expiry 0.938 (window 0.979) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.30 dIV +0.05 | Near-ATM OI chg 61s: CE +79,820 / PE -13,975 [SHORT_COVERING x1] | Bias NEUTRAL
+12:46:41 NIFTY 25928.65 | PCR expiry 0.936 (window 0.974) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.25 dIV -0.05 | Near-ATM OI chg 63s: CE +31,070 [SHORT_BUILDUP x1] / PE -39,325 | Bias NEUTRAL
+12:47:41 NIFTY 25932.60 | PCR expiry 0.933 (window 0.966) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.26 dIV +0.01 | Near-ATM OI chg 61s: CE +14,365 / PE -63,765 | Bias NEUTRAL
+12:48:42 NIFTY 25930.80 | PCR expiry 0.929 (window 0.959) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.30 dIV +0.04 | Near-ATM OI chg 61s: CE +49,140 / PE -7,670 | Bias NEUTRAL
+12:49:43 NIFTY 25925.45 | PCR expiry 0.928 (window 1.047) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.30 dIV +0.01 | Near-ATM OI chg 61s: CE +28,730 / PE +2,470 [SHORT_COVERING x1] | Bias NEUTRAL
+12:50:44 NIFTY 25915.55 | PCR expiry 0.925 (window 1.041) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.32 dIV +0.02 | Near-ATM OI chg 62s: CE +50,830 / PE -63,245 [SHORT_COVERING x2] | Bias BEARISH
+12:51:45 NIFTY 25916.05 | PCR expiry 0.921 (window 1.036) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.28 dIV -0.04 | Near-ATM OI chg 61s: CE +92,300 [SHORT_BUILDUP x1] / PE +10,075 | Bias NEUTRAL
+12:52:46 NIFTY 25898.60 | PCR expiry 0.918 (window 1.031) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.40 dIV +0.12 | Near-ATM OI chg 61s: CE +50,700 [SHORT_BUILDUP x1] / PE -27,300 [SHORT_COVERING x3] | Bias BEARISH
+12:53:47 NIFTY 25888.80 | PCR expiry 0.917 (window 1.027) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.41 dIV +0.01 | Near-ATM OI chg 61s: CE +78,000 / PE +60,645 [LONG_UNWINDING x2] | Bias BULLISH
+12:54:47 NIFTY 25888.25 | PCR expiry 0.916 (window 1.026) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.39 dIV -0.02 | Near-ATM OI chg 61s: CE +65,065 [LONG_BUILDUP x1] / PE +38,545 | Bias NEUTRAL
+12:55:48 NIFTY 25893.20 | PCR expiry 0.915 (window 1.021) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.46 dIV +0.07 | Near-ATM OI chg 61s: CE +61,295 [SHORT_BUILDUP x1] / PE +2,210 | Bias NEUTRAL
+12:56:49 NIFTY 25897.05 | PCR expiry 0.914 (window 1.020) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.38 dIV -0.08 | Near-ATM OI chg 61s: CE +40,040 / PE +35,620 | Bias NEUTRAL
+12:57:50 NIFTY 25904.55 | PCR expiry 0.915 (window 1.018) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.38 dIV +0.00 | Near-ATM OI chg 61s: CE +40,950 [SHORT_BUILDUP x2] / PE +39,260 [LONG_BUILDUP x1] | Bias BEARISH
+12:58:51 NIFTY 25895.25 | PCR expiry 0.912 (window 1.013) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.30 dIV -0.08 | Near-ATM OI chg 61s: CE +85,345 [LONG_BUILDUP x1] / PE +62,790 | Bias NEUTRAL
+12:59:52 NIFTY 25897.40 | PCR expiry 0.912 (window 1.013) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.33 dIV +0.03 | Near-ATM OI chg 61s: CE +36,465 [LONG_UNWINDING x1] / PE +71,370 | Bias NEUTRAL
+13:00:53 NIFTY 25894.75 | PCR expiry 0.910 (window 1.011) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.30 dIV -0.03 | Near-ATM OI chg 61s: CE +29,510 [SHORT_COVERING x1] / PE +4,355 [LONG_UNWINDING x1] | Bias BULLISH
+13:01:53 NIFTY 25900.60 | PCR expiry 0.906 (window 1.004) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.36 dIV +0.06 | Near-ATM OI chg 61s: CE +145,600 [SHORT_BUILDUP x1] / PE +34,775 | Bias NEUTRAL
+13:02:54 NIFTY 25891.70 | PCR expiry 0.905 (window 1.005) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.39 dIV +0.03 | Near-ATM OI chg 61s: CE +780 / PE +23,465 | Bias NEUTRAL
+13:03:55 NIFTY 25884.00 | PCR expiry 0.901 (window 1.000) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.43 dIV +0.04 | Near-ATM OI chg 61s: CE +62,075 [LONG_BUILDUP x1] / PE +52,065 | Bias NEUTRAL
+13:04:56 NIFTY 25884.95 | PCR expiry 0.896 (window 0.991) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.34 dIV -0.09 | Near-ATM OI chg 61s: CE +88,075 [LONG_BUILDUP x2] / PE +22,555 | Bias BULLISH
+13:05:57 NIFTY 25894.40 | PCR expiry 0.893 (window 0.985) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.35 dIV +0.01 | Near-ATM OI chg 61s: CE +52,910 / PE -10,790 | Bias NEUTRAL
+13:06:58 NIFTY 25888.30 | PCR expiry 0.892 (window 0.983) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.25 dIV -0.10 | Near-ATM OI chg 61s: CE +29,705 / PE +6,435 [SHORT_BUILDUP x1] | Bias NEUTRAL
+13:07:58 NIFTY 25904.90 | PCR expiry 0.893 (window 0.981) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.19 dIV -0.06 | Near-ATM OI chg 61s: CE -39,390 [SHORT_COVERING x1] / PE -40,235 [LONG_UNWINDING x1] | Bias BULLISH
+13:09:08 NIFTY 25904.45 | PCR expiry 0.891 (window 0.978) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.22 dIV +0.03 | Near-ATM OI chg 69s: CE +390 / PE -12,935 | Bias NEUTRAL
+13:10:09 NIFTY 25917.55 | PCR expiry 0.894 (window 0.987) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.18 dIV -0.04 | Near-ATM OI chg 61s: CE +21,710 / PE +48,360 | Bias NEUTRAL
+13:11:10 NIFTY 25913.25 | PCR expiry 0.895 (window 0.989) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.15 dIV -0.03 | Near-ATM OI chg 61s: CE +55,835 [SHORT_BUILDUP x1] / PE +4,550 | Bias NEUTRAL
+13:12:15 NIFTY 25923.70 | PCR expiry 0.896 (window 0.991) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.08 dIV -0.07 | Near-ATM OI chg 65s: CE +27,040 / PE +10,140 | Bias NEUTRAL
+13:13:15 NIFTY 25924.35 | PCR expiry 0.896 (window 0.905) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.14 dIV -0.03 | Near-ATM OI chg 61s: CE +25,285 / PE +12,805 | Bias NEUTRAL
+13:14:16 NIFTY 25926.35 | PCR expiry 0.897 (window 0.906) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.10 dIV -0.04 | Near-ATM OI chg 61s: CE +42,705 / PE +23,270 | Bias NEUTRAL
+13:15:17 NIFTY 25916.15 | PCR expiry 0.898 (window 0.994) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.12 dIV -0.02 | Near-ATM OI chg 61s: CE +36,010 / PE +58,890 [LONG_BUILDUP x1] | Bias NEUTRAL
+13:16:17 NIFTY 25893.50 | PCR expiry 0.897 (window 0.994) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.15 dIV +0.03 | Near-ATM OI chg 61s: CE +40,105 [LONG_UNWINDING x1] / PE +48,035 [LONG_BUILDUP x1] | Bias BEARISH
+13:17:18 NIFTY 25901.15 | PCR expiry 0.897 (window 0.993) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.21 dIV +0.06 | Near-ATM OI chg 61s: CE +17,875 / PE +48,100 | Bias NEUTRAL
+13:18:19 NIFTY 25910.20 | PCR expiry 0.895 (window 0.990) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.15 dIV -0.06 | Near-ATM OI chg 61s: CE +29,445 / PE +25,090 | Bias NEUTRAL
+13:19:20 NIFTY 25906.70 | PCR expiry 0.895 (window 0.990) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.13 dIV -0.02 | Near-ATM OI chg 61s: CE +27,885 / PE +5,135 | Bias NEUTRAL
+13:20:22 NIFTY 25908.25 | PCR expiry 0.896 (window 0.992) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.11 dIV -0.02 | Near-ATM OI chg 61s: CE +22,035 / PE +57,070 [LONG_BUILDUP x1] | Bias NEUTRAL
+13:21:22 NIFTY 25906.80 | PCR expiry 0.895 (window 0.992) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.07 dIV -0.04 | Near-ATM OI chg 61s: CE +21,970 / PE +21,515 | Bias NEUTRAL
+13:22:23 NIFTY 25901.55 | PCR expiry 0.895 (window 0.991) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.12 dIV +0.05 | Near-ATM OI chg 61s: CE +63,440 / PE +37,765 | Bias NEUTRAL
+13:23:24 NIFTY 25900.25 | PCR expiry 0.895 (window 0.990) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.13 dIV +0.01 | Near-ATM OI chg 61s: CE +32,565 / PE +29,055 | Bias NEUTRAL
+13:24:25 NIFTY 25899.45 | PCR expiry 0.894 (window 0.989) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.13 dIV +0.00 | Near-ATM OI chg 61s: CE +33,800 / PE +12,675 | Bias NEUTRAL
+13:25:26 NIFTY 25898.10 | PCR expiry 0.894 (window 0.990) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.14 dIV +0.01 | Near-ATM OI chg 61s: CE +20,865 / PE +35,620 | Bias NEUTRAL
+13:26:28 NIFTY 25904.10 | PCR expiry 0.892 (window 0.988) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.15 dIV +0.01 | Near-ATM OI chg 61s: CE +23,270 / PE -16,055 | Bias NEUTRAL
+13:27:31 NIFTY 25900.20 | PCR expiry 0.892 (window 0.985) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.18 dIV +0.03 | Near-ATM OI chg 64s: CE +52,910 / PE +23,140 | Bias NEUTRAL
+13:28:32 NIFTY 25900.40 | PCR expiry 0.891 (window 0.985) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.17 dIV -0.01 | Near-ATM OI chg 61s: CE +23,075 / PE +21,775 | Bias NEUTRAL
+13:29:33 NIFTY 25902.80 | PCR expiry 0.891 (window 0.984) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.18 dIV +0.01 | Near-ATM OI chg 61s: CE +10,075 / PE +10,855 | Bias NEUTRAL
+13:30:34 NIFTY 25912.25 | PCR expiry 0.890 (window 0.982) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.13 dIV -0.05 | Near-ATM OI chg 61s: CE +37,960 / PE -4,160 | Bias NEUTRAL
+13:31:35 NIFTY 25902.40 | PCR expiry 0.889 (window 0.981) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.12 dIV -0.01 | Near-ATM OI chg 61s: CE +55,250 [SHORT_BUILDUP x1] / PE +18,200 | Bias NEUTRAL
+13:32:36 NIFTY 25912.30 | PCR expiry 0.889 (window 0.981) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.10 dIV -0.02 | Near-ATM OI chg 61s: CE +8,060 / PE +4,355 | Bias NEUTRAL
+13:33:37 NIFTY 25924.20 | PCR expiry 0.889 (window 0.896) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.99 dIV -0.12 | Near-ATM OI chg 61s: CE -44,850 / PE -67,990 [LONG_UNWINDING x1] | Bias NEUTRAL
+13:34:38 NIFTY 25924.40 | PCR expiry 0.888 (window 0.979) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 14.98 dIV +0.03 | Near-ATM OI chg 61s: CE +69,225 / PE +13,325 | Bias NEUTRAL
+13:35:39 NIFTY 25919.00 | PCR expiry 0.888 (window 0.895) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.03 dIV +0.07 | Near-ATM OI chg 61s: CE +18,135 / PE +15,405 [SHORT_BUILDUP x1] | Bias NEUTRAL
+13:36:39 NIFTY 25923.50 | PCR expiry 0.888 (window 0.979) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.02 dIV -0.03 | Near-ATM OI chg 61s: CE +22,555 / PE +7,410 | Bias NEUTRAL
+13:37:40 NIFTY 25915.70 | PCR expiry 0.888 (window 0.979) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.04 dIV +0.02 | Near-ATM OI chg 61s: CE +10,725 / PE +15,210 | Bias NEUTRAL
+13:38:41 NIFTY 25905.80 | PCR expiry 0.888 (window 0.978) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.06 dIV +0.02 | Near-ATM OI chg 61s: CE +19,565 / PE +26,585 | Bias NEUTRAL
+13:39:41 NIFTY 25914.55 | PCR expiry 0.888 (window 0.980) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.04 dIV -0.02 | Near-ATM OI chg 61s: CE +28,470 / PE +54,795 | Bias NEUTRAL
+13:40:42 NIFTY 25910.50 | PCR expiry 0.888 (window 0.981) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.09 dIV +0.05 | Near-ATM OI chg 61s: CE -25,870 [SHORT_COVERING x1] / PE -4,160 | Bias NEUTRAL
+13:41:43 NIFTY 25914.55 | PCR expiry 0.888 (window 0.982) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.07 dIV -0.02 | Near-ATM OI chg 61s: CE +2,730 / PE +23,725 | Bias NEUTRAL
+13:42:44 NIFTY 25917.60 | PCR expiry 0.888 (window 0.982) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.07 dIV +0.00 | Near-ATM OI chg 61s: CE +13,260 / PE +1,690 | Bias NEUTRAL
+13:43:44 NIFTY 25918.95 | PCR expiry 0.888 (window 0.984) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.09 dIV +0.02 | Near-ATM OI chg 61s: CE -25,025 / PE +27,885 [LONG_BUILDUP x1] | Bias NEUTRAL
+13:44:45 NIFTY 25915.45 | PCR expiry 0.889 (window 0.985) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.07 dIV -0.02 | Near-ATM OI chg 61s: CE +10,595 / PE -1,365 | Bias NEUTRAL
+13:45:46 NIFTY 25903.40 | PCR expiry 0.888 (window 0.982) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.11 dIV +0.04 | Near-ATM OI chg 61s: CE +130,455 [SHORT_BUILDUP x2] / PE -4,095 | Bias BEARISH
+13:46:47 NIFTY 25896.35 | PCR expiry 0.888 (window 0.983) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.14 dIV +0.03 | Near-ATM OI chg 61s: CE +13,260 [SHORT_COVERING x1] / PE +38,805 | Bias NEUTRAL
+13:47:48 NIFTY 25902.50 | PCR expiry 0.887 (window 0.981) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.14 dIV +0.00 | Near-ATM OI chg 61s: CE +48,425 / PE -975 | Bias NEUTRAL
+13:48:48 NIFTY 25899.45 | PCR expiry 0.886 (window 0.979) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.17 dIV +0.03 | Near-ATM OI chg 61s: CE +55,575 / PE +13,780 | Bias NEUTRAL
+13:49:49 NIFTY 25886.70 | PCR expiry 0.886 (window 0.980) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.18 dIV +0.01 | Near-ATM OI chg 61s: CE +52,325 / PE +30,550 | Bias NEUTRAL
+13:50:50 NIFTY 25882.85 | PCR expiry 0.884 (window 0.977) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.16 dIV -0.02 | Near-ATM OI chg 61s: CE +36,660 / PE +13,260 | Bias NEUTRAL
+13:51:50 NIFTY 25889.05 | PCR expiry 0.881 (window 0.972) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.23 dIV +0.07 | Near-ATM OI chg 61s: CE +39,780 / PE +9,945 | Bias NEUTRAL
+13:52:51 NIFTY 25877.65 | PCR expiry 0.879 (window 1.105) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25850 15.15 dIV -0.09 | Near-ATM OI chg 61s: CE +124,930 [SHORT_BUILDUP x1] / PE +13,910 | Bias NEUTRAL
+13:53:52 NIFTY 25874.15 | PCR expiry 0.876 (window 0.960) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.19 dIV +0.03 | Near-ATM OI chg 61s: CE +44,135 [LONG_BUILDUP x1] / PE +30,680 | Bias NEUTRAL
+13:54:53 NIFTY 25877.95 | PCR expiry 0.873 (window 0.955) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.17 dIV -0.02 | Near-ATM OI chg 61s: CE +95,420 / PE +55,965 | Bias NEUTRAL
+13:55:54 NIFTY 25877.75 | PCR expiry 0.874 (window 0.955) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.14 dIV -0.03 | Near-ATM OI chg 61s: CE +8,775 [LONG_BUILDUP x1] / PE +27,560 | Bias NEUTRAL
+13:56:55 NIFTY 25885.85 | PCR expiry 0.873 (window 0.954) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.15 dIV +0.01 | Near-ATM OI chg 61s: CE +29,835 [SHORT_BUILDUP x1] / PE -8,645 | Bias NEUTRAL
+13:57:55 NIFTY 25884.65 | PCR expiry 0.873 (window 0.955) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.15 dIV +0.00 | Near-ATM OI chg 61s: CE +27,105 / PE +21,515 | Bias NEUTRAL
+13:58:56 NIFTY 25888.90 | PCR expiry 0.872 (window 0.954) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.07 dIV -0.08 | Near-ATM OI chg 61s: CE -17,095 / PE -15,405 | Bias NEUTRAL
+13:59:57 NIFTY 25896.90 | PCR expiry 0.872 (window 0.955) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.07 dIV +0.00 | Near-ATM OI chg 61s: CE +24,830 / PE -37,830 | Bias NEUTRAL
+14:00:58 NIFTY 25896.45 | PCR expiry 0.873 (window 0.955) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.02 dIV -0.05 | Near-ATM OI chg 61s: CE +42,380 / PE +30,745 | Bias NEUTRAL
+14:01:59 NIFTY 25900.00 | PCR expiry 0.874 (window 0.957) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.06 dIV +0.04 | Near-ATM OI chg 61s: CE -26,585 / PE +11,960 | Bias NEUTRAL
+14:03:00 NIFTY 25891.85 | PCR expiry 0.873 (window 0.956) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.12 dIV +0.06 | Near-ATM OI chg 61s: CE +58,890 / PE +36,400 | Bias NEUTRAL
+14:04:01 NIFTY 25888.90 | PCR expiry 0.874 (window 0.956) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.16 dIV +0.04 | Near-ATM OI chg 61s: CE +18,200 / PE +30,355 | Bias NEUTRAL
+14:05:02 NIFTY 25888.00 | PCR expiry 0.873 (window 0.955) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.15 dIV -0.01 | Near-ATM OI chg 61s: CE +42,380 / PE -780 | Bias NEUTRAL
+14:06:03 NIFTY 25889.50 | PCR expiry 0.875 (window 0.956) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.09 dIV -0.06 | Near-ATM OI chg 61s: CE +72,995 / PE +59,085 | Bias NEUTRAL
+14:07:06 NIFTY 25894.25 | PCR expiry 0.874 (window 0.956) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.15 dIV +0.06 | Near-ATM OI chg 63s: CE -1,040 / PE +10,790 | Bias NEUTRAL
+14:08:07 NIFTY 25893.90 | PCR expiry 0.873 (window 0.955) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.07 dIV -0.08 | Near-ATM OI chg 62s: CE +33,085 / PE +14,235 | Bias NEUTRAL
+14:09:08 NIFTY 25902.85 | PCR expiry 0.873 (window 0.955) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.10 dIV +0.03 | Near-ATM OI chg 61s: CE -44,330 / PE +1,820 | Bias NEUTRAL
+14:10:09 NIFTY 25892.05 | PCR expiry 0.874 (window 0.954) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.11 dIV +0.01 | Near-ATM OI chg 61s: CE +2,795 / PE -49,400 | Bias NEUTRAL
+14:11:10 NIFTY 25894.50 | PCR expiry 0.874 (window 0.953) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.13 dIV +0.02 | Near-ATM OI chg 61s: CE +40,755 / PE +20,800 | Bias NEUTRAL
+14:12:11 NIFTY 25907.15 | PCR expiry 0.875 (window 0.954) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.08 dIV -0.05 | Near-ATM OI chg 61s: CE +13,455 / PE +18,265 | Bias NEUTRAL
+14:13:12 NIFTY 25916.15 | PCR expiry 0.877 (window 0.958) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.02 dIV -0.06 | Near-ATM OI chg 61s: CE -129,285 [SHORT_COVERING x1] / PE -69,225 | Bias NEUTRAL
+14:14:13 NIFTY 25913.70 | PCR expiry 0.878 (window 0.959) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.01 dIV -0.01 | Near-ATM OI chg 61s: CE -18,200 [LONG_UNWINDING x1] / PE -6,890 | Bias BEARISH
+14:15:14 NIFTY 25907.30 | PCR expiry 0.880 (window 0.963) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.00 dIV -0.01 | Near-ATM OI chg 61s: CE +11,115 / PE +29,250 [LONG_BUILDUP x1] | Bias NEUTRAL
+14:16:15 NIFTY 25913.10 | PCR expiry 0.883 (window 0.967) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.03 dIV +0.03 | Near-ATM OI chg 61s: CE +35,035 / PE +15,210 | Bias NEUTRAL
+14:17:16 NIFTY 25908.55 | PCR expiry 0.884 (window 0.967) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.01 dIV -0.02 | Near-ATM OI chg 61s: CE +30,095 / PE +13,780 | Bias NEUTRAL
+14:18:16 NIFTY 25907.00 | PCR expiry 0.885 (window 0.969) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.02 dIV +0.01 | Near-ATM OI chg 61s: CE +2,535 / PE +27,690 | Bias NEUTRAL
+14:19:17 NIFTY 25901.30 | PCR expiry 0.885 (window 0.970) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.09 dIV +0.07 | Near-ATM OI chg 61s: CE +17,160 / PE +24,765 | Bias NEUTRAL
+14:20:18 NIFTY 25896.75 | PCR expiry 0.886 (window 0.971) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.08 dIV -0.01 | Near-ATM OI chg 61s: CE +7,605 / PE -455 | Bias NEUTRAL
+14:21:19 NIFTY 25889.30 | PCR expiry 0.888 (window 0.973) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.01 dIV -0.07 | Near-ATM OI chg 61s: CE +36,595 / PE -6,890 [SHORT_COVERING x1] | Bias NEUTRAL
+14:22:20 NIFTY 25890.75 | PCR expiry 0.887 (window 0.972) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.08 dIV +0.07 | Near-ATM OI chg 61s: CE +57,980 [LONG_BUILDUP x1] / PE +44,785 | Bias NEUTRAL
+14:23:21 NIFTY 25891.95 | PCR expiry 0.886 (window 0.971) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.05 dIV -0.03 | Near-ATM OI chg 61s: CE +27,625 / PE +7,670 | Bias NEUTRAL
+14:24:22 NIFTY 25903.10 | PCR expiry 0.885 (window 0.970) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 14.96 dIV -0.09 | Near-ATM OI chg 61s: CE +24,245 / PE +2,340 | Bias NEUTRAL
+14:25:23 NIFTY 25905.60 | PCR expiry 0.886 (window 0.971) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.00 dIV +0.04 | Near-ATM OI chg 61s: CE -6,240 / PE -49,725 | Bias NEUTRAL
+14:26:23 NIFTY 25913.30 | PCR expiry 0.887 (window 0.972) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.04 dIV +0.04 | Near-ATM OI chg 61s: CE -14,365 / PE +34,320 | Bias NEUTRAL
+14:27:24 NIFTY 25917.65 | PCR expiry 0.887 (window 0.883) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.96 dIV -0.09 | Near-ATM OI chg 61s: CE +10,400 / PE +16,380 | Bias NEUTRAL
+14:28:25 NIFTY 25915.75 | PCR expiry 0.887 (window 0.973) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 14.98 dIV +0.03 | Near-ATM OI chg 61s: CE -34,515 [LONG_UNWINDING x1] / PE -37,180 | Bias NEUTRAL
+14:29:26 NIFTY 25915.45 | PCR expiry 0.887 (window 0.973) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25900 15.00 dIV +0.02 | Near-ATM OI chg 61s: CE +18,460 / PE +2,080 | Bias NEUTRAL
+14:30:28 NIFTY 25921.60 | PCR expiry 0.888 (window 0.886) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.82 dIV -0.15 | Near-ATM OI chg 62s: CE -53,755 / PE -845 | Bias NEUTRAL
+14:31:29 NIFTY 25936.55 | PCR expiry 0.890 (window 0.891) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.85 dIV +0.03 | Near-ATM OI chg 61s: CE -187,980 [SHORT_COVERING x3] / PE -22,620 | Bias BULLISH
+14:32:30 NIFTY 25947.75 | PCR expiry 0.894 (window 0.892) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.86 dIV +0.01 | Near-ATM OI chg 61s: CE -10,465 [SHORT_BUILDUP x2] / PE +8,125 | Bias BEARISH
+14:33:31 NIFTY 25938.25 | PCR expiry 0.895 (window 0.894) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.92 dIV +0.06 | Near-ATM OI chg 61s: CE -43,810 [SHORT_COVERING x1] / PE +31,590 [LONG_BUILDUP x1] | Bias NEUTRAL
+14:34:32 NIFTY 25939.30 | PCR expiry 0.896 (window 0.894) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.01 dIV +0.09 | Near-ATM OI chg 61s: CE +50,700 / PE +22,295 | Bias NEUTRAL
+14:35:33 NIFTY 25943.80 | PCR expiry 0.897 (window 0.895) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.95 dIV -0.06 | Near-ATM OI chg 61s: CE +1,820 / PE +30,225 | Bias NEUTRAL
+14:36:34 NIFTY 25961.00 | PCR expiry 0.900 (window 0.900) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.92 dIV -0.03 | Near-ATM OI chg 61s: CE -81,250 / PE +26,325 | Bias NEUTRAL
+14:37:35 NIFTY 25964.40 | PCR expiry 0.899 (window 0.900) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.82 dIV -0.10 | Near-ATM OI chg 61s: CE -72,020 [LONG_UNWINDING x2] / PE +39,195 | Bias BEARISH
+14:38:36 NIFTY 25968.55 | PCR expiry 0.903 (window 0.908) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.92 dIV +0.10 | Near-ATM OI chg 61s: CE -59,280 / PE +26,455 | Bias NEUTRAL
+14:39:36 NIFTY 25956.35 | PCR expiry 0.904 (window 0.911) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.86 dIV -0.06 | Near-ATM OI chg 61s: CE +4,485 / PE +9,815 | Bias NEUTRAL
+14:40:37 NIFTY 25953.75 | PCR expiry 0.905 (window 0.911) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.87 dIV +0.01 | Near-ATM OI chg 61s: CE +27,560 / PE +6,435 | Bias NEUTRAL
+14:41:38 NIFTY 25958.00 | PCR expiry 0.905 (window 0.913) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.95 dIV +0.08 | Near-ATM OI chg 61s: CE +59,150 / PE +124,150 | Bias NEUTRAL
+14:42:39 NIFTY 25960.15 | PCR expiry 0.906 (window 0.913) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.94 dIV -0.01 | Near-ATM OI chg 61s: CE +61,295 / PE +41,145 | Bias NEUTRAL
+14:43:40 NIFTY 25962.95 | PCR expiry 0.905 (window 0.913) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.96 dIV +0.02 | Near-ATM OI chg 61s: CE -7,735 / PE -325 | Bias NEUTRAL
+14:44:40 NIFTY 25954.40 | PCR expiry 0.906 (window 0.914) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.89 dIV -0.07 | Near-ATM OI chg 61s: CE +14,755 / PE +33,410 [LONG_BUILDUP x1] | Bias NEUTRAL
+14:45:41 NIFTY 25945.25 | PCR expiry 0.907 (window 0.918) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.85 dIV -0.04 | Near-ATM OI chg 61s: CE -48,295 [LONG_UNWINDING x1] / PE +30,810 | Bias NEUTRAL
+14:46:42 NIFTY 25947.95 | PCR expiry 0.906 (window 0.919) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.94 dIV +0.09 | Near-ATM OI chg 61s: CE +203,840 [LONG_BUILDUP x1] / PE +257,855 | Bias NEUTRAL
+14:47:42 NIFTY 25954.40 | PCR expiry 0.906 (window 0.916) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.92 dIV -0.02 | Near-ATM OI chg 61s: CE +137,540 / PE +46,735 [LONG_BUILDUP x1] | Bias NEUTRAL
+14:48:43 NIFTY 25951.15 | PCR expiry 0.907 (window 0.916) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.97 dIV +0.05 | Near-ATM OI chg 61s: CE +23,790 / PE +33,410 [SHORT_BUILDUP x1] | Bias NEUTRAL
+14:49:44 NIFTY 25957.25 | PCR expiry 0.908 (window 0.917) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.98 dIV +0.01 | Near-ATM OI chg 61s: CE -20,280 / PE +12,285 | Bias NEUTRAL
+14:50:44 NIFTY 25954.05 | PCR expiry 0.907 (window 0.916) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.07 dIV +0.09 | Near-ATM OI chg 61s: CE +44,395 / PE +28,080 | Bias NEUTRAL
+14:51:45 NIFTY 25955.80 | PCR expiry 0.905 (window 0.915) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.04 dIV -0.03 | Near-ATM OI chg 61s: CE +11,245 / PE +1,950 | Bias NEUTRAL
+14:52:46 NIFTY 25957.95 | PCR expiry 0.905 (window 0.915) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.05 dIV +0.01 | Near-ATM OI chg 61s: CE +23,335 [SHORT_COVERING x1] / PE -13,325 | Bias BULLISH
+14:53:47 NIFTY 25966.55 | PCR expiry 0.905 (window 0.917) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.99 dIV -0.06 | Near-ATM OI chg 61s: CE -45,630 [SHORT_BUILDUP x1] / PE +62,270 | Bias NEUTRAL
+14:54:48 NIFTY 25954.35 | PCR expiry 0.906 (window 0.917) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.02 dIV +0.03 | Near-ATM OI chg 61s: CE +39,455 / PE +37,830 | Bias NEUTRAL
+14:55:48 NIFTY 25961.75 | PCR expiry 0.906 (window 0.918) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 15.02 dIV +0.00 | Near-ATM OI chg 61s: CE +26,845 / PE +64,740 | Bias NEUTRAL
+14:56:49 NIFTY 25958.85 | PCR expiry 0.905 (window 0.918) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.94 dIV -0.08 | Near-ATM OI chg 61s: CE +53,690 [LONG_UNWINDING x1] / PE +23,985 | Bias BEARISH
+14:57:50 NIFTY 25952.45 | PCR expiry 0.905 (window 0.921) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.94 dIV +0.00 | Near-ATM OI chg 61s: CE +34,385 / PE +125,125 | Bias NEUTRAL
+14:58:51 NIFTY 25953.00 | PCR expiry 0.904 (window 0.921) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.88 dIV -0.06 | Near-ATM OI chg 61s: CE +129,220 [LONG_BUILDUP x1] / PE +154,375 [SHORT_BUILDUP x1] | Bias BULLISH
+14:59:52 NIFTY 25953.60 | PCR expiry 0.905 (window 0.926) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.93 dIV +0.05 | Near-ATM OI chg 61s: CE +77,480 [SHORT_BUILDUP x1] / PE +179,465 [LONG_BUILDUP x1] | Bias BEARISH
+15:00:53 NIFTY 25944.60 | PCR expiry 0.903 (window 0.924) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.96 dIV +0.03 | Near-ATM OI chg 61s: CE +42,315 / PE +22,295 | Bias NEUTRAL
+15:01:54 NIFTY 25951.40 | PCR expiry 0.904 (window 0.925) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.95 dIV -0.01 | Near-ATM OI chg 61s: CE +7,995 / PE +27,430 | Bias NEUTRAL
+15:02:55 NIFTY 25958.65 | PCR expiry 0.907 (window 0.792) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.87 dIV -0.09 | Near-ATM OI chg 61s: CE -144,235 [SHORT_COVERING x2] / PE -43,420 | Bias BULLISH
+15:03:56 NIFTY 25982.85 | PCR expiry 0.908 (window 0.936) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.85 dIV -0.05 | Near-ATM OI chg 62s: CE -261,755 [LONG_UNWINDING x2] / PE -46,085 | Bias BEARISH
+15:04:57 NIFTY 25971.60 | PCR expiry 0.911 (window 0.940) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.89 dIV +0.04 | Near-ATM OI chg 61s: CE -70,720 [LONG_UNWINDING x1] / PE +70,070 [LONG_BUILDUP x1] | Bias BEARISH
+15:05:59 NIFTY 25965.50 | PCR expiry 0.911 (window 0.943) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.92 dIV +0.03 | Near-ATM OI chg 62s: CE +27,170 / PE +93,015 [SHORT_BUILDUP x1] | Bias NEUTRAL
+15:07:00 NIFTY 25977.85 | PCR expiry 0.914 (window 0.803) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.87 dIV -0.02 | Near-ATM OI chg 61s: CE +4,160 [LONG_BUILDUP x1] / PE +49,140 [SHORT_BUILDUP x1] | Bias BULLISH
+15:08:00 NIFTY 25957.80 | PCR expiry 0.914 (window 0.945) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.93 dIV +0.03 | Near-ATM OI chg 61s: CE -3,120 / PE +74,100 [LONG_BUILDUP x1] | Bias NEUTRAL
+15:09:01 NIFTY 25968.35 | PCR expiry 0.911 (window 0.941) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.96 dIV +0.03 | Near-ATM OI chg 61s: CE +104,000 [LONG_BUILDUP x1] / PE +21,515 [SHORT_BUILDUP x1] | Bias BULLISH
+15:10:02 NIFTY 25971.00 | PCR expiry 0.911 (window 0.939) | Call wall 26000 | Put wall 25500 | MaxPain 25950 | IV@25950 14.99 dIV +0.03 | Near-ATM OI chg 61s: CE +31,200 / PE +38,285 [LONG_BUILDUP x1] | Bias NEUTRAL
+15:11:03 NIFTY 25977.25 | PCR expiry 0.910 (window 0.803) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.86 dIV -0.13 | Near-ATM OI chg 61s: CE -31,265 / PE +11,375 [SHORT_BUILDUP x1] | Bias NEUTRAL
+15:12:03 NIFTY 25979.45 | PCR expiry 0.912 (window 0.805) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.88 dIV +0.02 | Near-ATM OI chg 61s: CE -24,375 / PE +26,520 | Bias NEUTRAL
+15:13:05 NIFTY 25979.20 | PCR expiry 0.912 (window 0.804) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.84 dIV -0.04 | Near-ATM OI chg 62s: CE -94,510 / PE -58,500 [LONG_UNWINDING x1] | Bias NEUTRAL
+15:14:06 NIFTY 25979.65 | PCR expiry 0.912 (window 0.806) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.87 dIV +0.03 | Near-ATM OI chg 61s: CE -37,960 / PE +16,185 | Bias NEUTRAL
+15:15:07 NIFTY 25989.70 | PCR expiry 0.915 (window 0.813) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.80 dIV -0.07 | Near-ATM OI chg 61s: CE -218,335 [SHORT_COVERING x4] / PE +26,000 [SHORT_BUILDUP x2] | Bias BULLISH
+15:16:08 NIFTY 25989.70 | PCR expiry 0.918 (window 0.820) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.80 dIV +0.00 | Near-ATM OI chg 61s: CE -268,580 [LONG_UNWINDING x5] / PE -4,225 [LONG_BUILDUP x2] | Bias BEARISH
+15:17:08 NIFTY 25989.70 | PCR expiry 0.918 (window 0.820) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.77 dIV -0.03 | Near-ATM OI chg 61s: CE -18,655 / PE +21,775 [SHORT_BUILDUP x2] | Bias BULLISH
+15:18:09 NIFTY 25989.70 | PCR expiry 0.920 (window 0.822) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.73 dIV -0.04 | Near-ATM OI chg 61s: CE -126,425 [SHORT_COVERING x2] / PE -4,940 [SHORT_BUILDUP x1] | Bias BULLISH
+15:19:10 NIFTY 25989.70 | PCR expiry 0.922 (window 0.825) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.71 dIV -0.02 | Near-ATM OI chg 61s: CE -133,510 / PE -31,525 | Bias NEUTRAL
+15:20:11 NIFTY 25989.70 | PCR expiry 0.925 (window 0.822) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.67 dIV -0.04 | Near-ATM OI chg 61s: CE -7,410 / PE +14,430 [SHORT_COVERING x1] | Bias NEUTRAL
+15:21:12 NIFTY 25989.70 | PCR expiry 0.932 (window 0.832) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.65 dIV -0.02 | Near-ATM OI chg 61s: CE -303,095 [LONG_UNWINDING x5] / PE -37,050 [SHORT_COVERING x2] | Bias BEARISH
+15:22:13 NIFTY 25989.70 | PCR expiry 0.931 (window 0.829) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.68 dIV +0.03 | Near-ATM OI chg 61s: CE -79,040 [LONG_UNWINDING x1] / PE -62,400 [LONG_BUILDUP x1] | Bias NEUTRAL
+15:23:14 NIFTY 25989.70 | PCR expiry 0.925 (window 0.828) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.69 dIV +0.01 | Near-ATM OI chg 61s: CE +32,435 / PE -16,185 [SHORT_BUILDUP x1] | Bias BULLISH
+15:24:15 NIFTY 25989.70 | PCR expiry 0.924 (window 0.829) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.71 dIV +0.02 | Near-ATM OI chg 61s: CE +22,035 [SHORT_BUILDUP x1] / PE +6,370 [LONG_UNWINDING x1] | Bias NEUTRAL
+15:25:15 NIFTY 25989.70 | PCR expiry 0.923 (window 0.831) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.70 dIV -0.01 | Near-ATM OI chg 61s: CE -59,150 [SHORT_COVERING x1] / PE -15,860 [LONG_UNWINDING x1] | Bias BULLISH
+15:26:16 NIFTY 25989.70 | PCR expiry 0.919 (window 0.832) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.84 dIV +0.14 | Near-ATM OI chg 61s: CE -95,160 [SHORT_COVERING x2] / PE -45,175 | Bias BULLISH
+15:27:17 NIFTY 25989.70 | PCR expiry 0.918 (window 0.832) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.96 dIV +0.12 | Near-ATM OI chg 61s: CE -56,355 / PE +18,850 | Bias NEUTRAL
+15:28:18 NIFTY 25989.70 | PCR expiry 0.920 (window 0.834) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@26000 14.89 dIV -0.07 | Near-ATM OI chg 61s: CE -57,070 [LONG_UNWINDING x1] / PE +5,525 [LONG_BUILDUP x1] | Bias BEARISH
+15:29:20 NIFTY 25893.25 | PCR expiry 0.920 (window 1.120) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 14.96 dIV +0.07 | Near-ATM OI chg 62s: CE -40,300 / PE +33,540 [SHORT_COVERING x3] | Bias BEARISH
+15:30:21 NIFTY 25893.25 | PCR expiry 0.919 (window 1.118) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 14.94 dIV -0.02 | Near-ATM OI chg 61s: CE -32,760 [SHORT_BUILDUP x1] / PE -63,505 [SHORT_COVERING x3] | Bias BEARISH
+15:31:22 NIFTY 25893.25 | PCR expiry 0.920 (window 1.118) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 14.98 dIV +0.04 | Near-ATM OI chg 61s: CE +61,945 / PE +36,140 [SHORT_COVERING x3] | Bias BEARISH
+15:32:23 NIFTY 25893.25 | PCR expiry 0.918 (window 1.118) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 15.05 dIV +0.07 | Near-ATM OI chg 61s: CE +164,385 [LONG_BUILDUP x3] / PE +29,705 [SHORT_BUILDUP x1] | Bias BULLISH
+15:33:23 NIFTY 25893.25 | PCR expiry 0.913 (window 1.113) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 14.86 dIV -0.19 | Near-ATM OI chg 61s: CE +128,765 / PE +17,290 [LONG_UNWINDING x1] | Bias NEUTRAL
+15:34:24 NIFTY 25893.25 | PCR expiry 0.911 (window 1.113) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 14.94 dIV +0.08 | Near-ATM OI chg 61s: CE +135,395 [SHORT_BUILDUP x1] / PE +116,350 [LONG_BUILDUP x1] | Bias BEARISH
+15:35:25 NIFTY 25893.25 | PCR expiry 0.911 (window 1.110) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 14.84 dIV -0.10 | Near-ATM OI chg 61s: CE +26,390 / PE -13,910 | Bias NEUTRAL
+15:36:26 NIFTY 25893.25 | PCR expiry 0.908 (window 1.110) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 14.89 dIV +0.05 | Near-ATM OI chg 61s: CE -585 / PE -15,405 | Bias NEUTRAL
+15:37:26 NIFTY 25893.25 | PCR expiry 0.907 (window 1.110) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 14.92 dIV +0.03 | Near-ATM OI chg 61s: CE +41,795 / PE +99,970 [LONG_BUILDUP x1] | Bias BEARISH
+15:38:27 NIFTY 25893.25 | PCR expiry 0.907 (window 1.108) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 14.89 dIV -0.03 | Near-ATM OI chg 61s: CE +37,310 / PE -20,280 | Bias NEUTRAL
+15:39:29 NIFTY 25893.25 | PCR expiry 0.906 (window 1.108) | Call wall 26000 | Put wall 25500 | MaxPain 26000 | IV@25900 14.85 dIV -0.04 | Near-ATM OI chg 61s: CE +5,980 / PE -31,200 | Bias NEUTRAL
+
+===== NIFTY Dec futures: price + OI every 5 min (from REST depth polls, ~60s) =====
+09:15 FUT 26105.00 OI 12,280,190
+09:20 FUT 26089.70 OI 12,303,005 | price -15.3 OI +22,815 SHORT_BUILDUP
+09:25 FUT 26154.60 OI 12,300,860 | price +64.9 OI -2,145 SHORT_COVERING
+09:30 FUT 26144.90 OI 12,386,530 | price -9.7 OI +85,670 SHORT_BUILDUP
+09:35 FUT 26165.00 OI 12,386,855 | price +20.1 OI +325 LONG_BUILDUP
+09:40 FUT 26135.00 OI 12,432,160 | price -30.0 OI +45,305 SHORT_BUILDUP
+09:45 FUT 26100.20 OI 12,466,025 | price -34.8 OI +33,865 SHORT_BUILDUP
+09:50 FUT 26077.00 OI 12,466,155 | price -23.2 OI +130 SHORT_BUILDUP
+09:55 FUT 26100.10 OI 12,463,815 | price +23.1 OI -2,340 SHORT_COVERING
+10:00 FUT 26083.60 OI 12,466,870 | price -16.5 OI +3,055 SHORT_BUILDUP
+10:05 FUT 26066.00 OI 12,462,840 | price -17.6 OI -4,030 LONG_UNWINDING
+10:10 FUT 26085.40 OI 12,469,080 | price +19.4 OI +6,240 LONG_BUILDUP
+10:15 FUT 26075.10 OI 12,472,135 | price -10.3 OI +3,055 SHORT_BUILDUP
+10:20 FUT 26050.00 OI 12,477,270 | price -25.1 OI +5,135 SHORT_BUILDUP
+10:25 FUT 26040.00 OI 12,472,980 | price -10.0 OI -4,290 LONG_UNWINDING
+10:30 FUT 26041.00 OI 12,498,525 | price +1.0 OI +25,545 LONG_BUILDUP
+10:35 FUT 26049.00 OI 12,497,485 | price +8.0 OI -1,040 SHORT_COVERING
+10:40 FUT 26042.00 OI 12,487,995 | price -7.0 OI -9,490 LONG_UNWINDING
+10:45 FUT 26034.60 OI 12,482,080 | price -7.4 OI -5,915 LONG_UNWINDING
+10:50 FUT 26032.70 OI 12,477,075 | price -1.9 OI -5,005 LONG_UNWINDING
+10:55 FUT 26022.00 OI 12,473,370 | price -10.7 OI -3,705 LONG_UNWINDING
+11:00 FUT 26013.60 OI 12,470,185 | price -8.4 OI -3,185 LONG_UNWINDING
+11:05 FUT 26020.00 OI 12,471,875 | price +6.4 OI +1,690 LONG_BUILDUP
+11:10 FUT 26038.60 OI 12,473,045 | price +18.6 OI +1,170 LONG_BUILDUP
+11:15 FUT 26036.40 OI 12,471,745 | price -2.2 OI -1,300 LONG_UNWINDING
+11:20 FUT 26021.20 OI 12,471,160 | price -15.2 OI -585 LONG_UNWINDING
+11:25 FUT 25995.00 OI 12,448,345 | price -26.2 OI -22,815 LONG_UNWINDING
+11:30 FUT 26010.00 OI 12,439,830 | price +15.0 OI -8,515 SHORT_COVERING
+11:35 FUT 26018.00 OI 12,428,260 | price +8.0 OI -11,570 SHORT_COVERING
+11:40 FUT 26000.00 OI 12,411,295 | price -18.0 OI -16,965 LONG_UNWINDING
+11:45 FUT 26000.00 OI 12,391,470 | price +0.0 OI -19,825 
+11:50 FUT 26009.00 OI 12,392,640 | price +9.0 OI +1,170 LONG_BUILDUP
+11:55 FUT 26005.00 OI 12,391,990 | price -4.0 OI -650 LONG_UNWINDING
+12:00 FUT 26018.50 OI 12,390,105 | price +13.5 OI -1,885 SHORT_COVERING
+12:05 FUT 26054.00 OI 12,388,415 | price +35.5 OI -1,690 SHORT_COVERING
+12:10 FUT 26059.40 OI 12,390,105 | price +5.4 OI +1,690 LONG_BUILDUP
+12:15 FUT 26090.90 OI 12,370,865 | price +31.5 OI -19,240 SHORT_COVERING
+12:20 FUT 26124.60 OI 12,367,550 | price +33.7 OI -3,315 SHORT_COVERING
+12:25 FUT 26097.60 OI 12,417,470 | price -27.0 OI +49,920 SHORT_BUILDUP
+12:30 FUT 26087.40 OI 12,421,435 | price -10.2 OI +3,965 SHORT_BUILDUP
+12:35 FUT 26049.20 OI 12,443,730 | price -38.2 OI +22,295 SHORT_BUILDUP
+12:40 FUT 26040.00 OI 12,500,670 | price -9.2 OI +56,940 SHORT_BUILDUP
+12:45 FUT 26020.00 OI 12,527,645 | price -20.0 OI +26,975 SHORT_BUILDUP
+12:50 FUT 26021.20 OI 12,543,440 | price +1.2 OI +15,795 LONG_BUILDUP
+12:55 FUT 26016.60 OI 12,546,105 | price -4.6 OI +2,665 SHORT_BUILDUP
+13:00 FUT 26008.60 OI 12,549,095 | price -8.0 OI +2,990 SHORT_BUILDUP
+13:05 FUT 26042.70 OI 12,549,810 | price +34.1 OI +715 LONG_BUILDUP
+13:10 FUT 26041.00 OI 12,552,215 | price -1.7 OI +2,405 SHORT_BUILDUP
+13:15 FUT 26040.00 OI 12,554,295 | price -1.0 OI +2,080 SHORT_BUILDUP
+13:20 FUT 26036.00 OI 12,557,740 | price -4.0 OI +3,445 SHORT_BUILDUP
+13:25 FUT 26049.20 OI 12,561,640 | price +13.2 OI +3,900 LONG_BUILDUP
+13:30 FUT 26045.00 OI 12,563,525 | price -4.2 OI +1,885 SHORT_BUILDUP
+13:35 FUT 26038.00 OI 12,565,735 | price -7.0 OI +2,210 SHORT_BUILDUP
+13:40 FUT 26027.00 OI 12,567,945 | price -11.0 OI +2,210 SHORT_BUILDUP
+13:45 FUT 26010.00 OI 12,576,070 | price -17.0 OI +8,125 SHORT_BUILDUP
+13:50 FUT 26010.00 OI 12,605,580 | price +0.0 OI +29,510 
+13:55 FUT 26032.00 OI 12,614,225 | price +22.0 OI +8,645 LONG_BUILDUP
+14:00 FUT 26023.80 OI 12,615,785 | price -8.2 OI +1,560 SHORT_BUILDUP
+14:05 FUT 26028.50 OI 12,627,680 | price +4.7 OI +11,895 LONG_BUILDUP
+14:10 FUT 26040.00 OI 12,629,240 | price +11.5 OI +1,560 LONG_BUILDUP
+14:15 FUT 26025.00 OI 12,633,140 | price -15.0 OI +3,900 SHORT_BUILDUP
+14:20 FUT 26029.00 OI 12,635,155 | price +4.0 OI +2,015 LONG_BUILDUP
+14:25 FUT 26058.00 OI 12,641,135 | price +29.0 OI +5,980 LONG_BUILDUP
+14:30 FUT 26070.00 OI 12,647,505 | price +12.0 OI +6,370 LONG_BUILDUP
+14:35 FUT 26075.00 OI 12,647,830 | price +5.0 OI +325 LONG_BUILDUP
+14:40 FUT 26070.00 OI 12,648,155 | price -5.0 OI +325 SHORT_BUILDUP
+14:45 FUT 26080.00 OI 12,653,095 | price +10.0 OI +4,940 LONG_BUILDUP
+14:50 FUT 26070.00 OI 12,658,035 | price -10.0 OI +4,940 SHORT_BUILDUP
+14:55 FUT 26069.80 OI 12,665,640 | price -0.2 OI +7,605 SHORT_BUILDUP
+15:00 FUT 26092.70 OI 12,672,205 | price +22.9 OI +6,565 LONG_BUILDUP
+15:05 FUT 26099.00 OI 12,669,020 | price +6.3 OI -3,185 SHORT_COVERING
+15:10 FUT 26105.90 OI 12,673,245 | price +6.9 OI +4,225 LONG_BUILDUP
+15:15 FUT 26110.70 OI 12,694,565 | price +4.8 OI +21,320 LONG_BUILDUP
+15:20 FUT 26091.80 OI 12,700,285 | price -18.9 OI +5,720 SHORT_BUILDUP
+15:25 FUT 26082.60 OI 12,693,980 | price -9.2 OI -6,305 LONG_UNWINDING
+15:30 FUT 26075.00 OI 12,699,960 | price -7.6 OI +5,980 SHORT_BUILDUP
+15:35 FUT 26066.00 OI 12,698,205 | price -9.0 OI -1,755 LONG_UNWINDING
+15:40 FUT 26066.00 OI 12,698,205
