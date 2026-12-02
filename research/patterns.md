@@ -142,3 +142,44 @@ at a level that writers are defending.
 | Date | Dir | Level | Entry | Option, ask | Worst | Result |
 |---|---|---|---|---|---|---|
 | 2026-12-01 | Bear | 26000 | 10:17 | 25950PE, 53.9 | −2.0 | ✅ +20 at 10:23 |
+
+---
+
+## C003: False breakdown reversal (spot breaks, futures don't)
+**Status:** WATCHING · **First seen:** 2026-12-02 · Full data: [example](examples/2026-12-02_C003_bull_25537.md)
+
+L = the day's low (bullish case) or high (bearish case) before the break. All futures checks use the
+near-month futures' OWN chart (its own day low/high and VWAP), not spot-equivalents.
+
+| Step | False breakdown, buy CE | False breakout, buy PE |
+|---|---|---|
+| 1. Spot break | Spot makes a new day low below L | Spot makes a new day high above L |
+| 2. Futures divergence | Futures do **not** break their own day low | Futures do **not** break their own day high |
+| 3. No volume | Futures 1m volume over the break **< average** (≤ 0.7x) | Same |
+| 4. Stretched | Futures **≥ 70 points below** their VWAP | Futures ≥ 70 points above VWAP |
+| 5. Selling exhausted | Futures trade side stops being bid-heavy (bid share falls below 50%) | Ask share falls below 50% |
+| 6. No fear / no demand | ATM/next PE traded mostly **at the bid** (puts sold at the low); VIX flat (≤ +0.2) | ATM/next CE traded mostly at the bid; VIX flat |
+| 7. Trigger | First futures 1m bar with **≥ 70% at the ask on ≥ 2x average volume**, or the first **higher low** that holds → buy ATM CE | First bar ≥ 70% at the bid on ≥ 2x volume, or first lower high → buy ATM PE |
+| Cancel | Futures break their own day low | Futures break their own day high |
+| Exit | **Option: −20 stop / +20 target**, out by 15:15 | Same |
+
+Exception to the VWAP filter: this is the only setup that allows a CE with futures below VWAP (or a PE
+above), because step 4 requires the stretch. The OI may still look bearish at the low (as on 2 Dec);
+C003 trusts futures volume and flow over the OI at an extreme.
+
+**Example (2 Dec, bullish, L = 25547 from 10:51):**
+1. 12:03–12:05: spot broke to **25537**; futures low **25662** stayed above their 10:51 low **25659**.
+2. Futures 1m volume 4–6k against a 9.3k average (**0.3x** over the last 5 minutes); futures **−95 from VWAP**.
+3. Futures trade side: 69% at the bid (12:00) → **36%** (12:06). 25600 PE 45–52% and 25550 PE 57% **at the bid**. VIX 16.1–16.2.
+4. OI looked bearish: NIFTY PCR 0.686 → 0.645, calls written at 25500–25600; SENSEX PCR 0.62 → 0.56. It was wrong at the extreme.
+5. Trigger: 12:09–12:11 futures **85% at the ask** on 23.5k (2.5x); higher low 25547 at 12:15.
+
+| Entry | Signal | 25600CE ask | Worst | Result |
+|---|---|---|---|---|
+| 12:07 | steps 1–6 complete (early) | 200.00 | −3.55 | ✅ +20 at 12:35 |
+| 12:10 | step 7 ask burst | 202.05 | −0.75 | ✅ +20 at 12:35 |
+| 12:17 | step 7 higher low | 206.55 | −2.35 | ✅ +20 at 12:38 |
+
+| Date | Dir | Level | Entry | Option, ask | Worst | Result |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | Bull | 25547 | 12:10 | 25600CE, 202.05 | −0.75 | ✅ +20 at 12:35 |
