@@ -183,3 +183,51 @@ C003 trusts futures volume and flow over the OI at an extreme.
 | Date | Dir | Level | Entry | Option, ask | Worst | Result |
 |---|---|---|---|---|---|---|
 | 2026-12-02 | Bull | 25547 | 12:10 | 25600CE, 202.05 | −0.75 | ✅ +20 at 12:35 |
+
+---
+
+## C004: Confirmed break, spot and futures together on a volume spike (hold-below entry)
+**Status:** WATCHING · **First seen:** 2026-12-02 · Full data: [example](examples/2026-12-02_C004_bear_25645.md)
+
+The opposite of C003: a break that both charts confirm, on volume. For when no retest comes (C001 waits
+for one). L = a key level (day low/high, a user level, an OI wall) that has held at least twice.
+
+| Step | Breakdown, buy PE | Breakout, buy CE |
+|---|---|---|
+| 1. Level | Spot L tested at least twice and held | Same, resistance |
+| 2. Both break | Spot closes a 1m bar below L **and** futures break their own day low in the same minute or the next | Spot above L **and** futures above their own day high |
+| 3. Volume spike | Futures 1m volume on the break **≥ 1.5x** the session average (and well above the bars before) | Same |
+| 4. Flow | Futures trade side **≥ 65% at the bid** in the break bucket | ≥ 65% at the ask |
+| 5. VWAP | Futures **below** VWAP but **not stretched** (< 70 points; otherwise see C003) | Above VWAP, < 70 points |
+| 6. OI | Total OI: net call writing over 30 min (calls − puts ≥ +5M) and PCR falling; SENSEX PCR falling too | Net put writing, PCR rising |
+| 7. Entry | If no retest within 3 min: buy ATM PE when the next 1m bar **closes below L** (hold-below) | Next 1m close above L → ATM CE |
+| Cancel | 1m close back above L, or futures back above their broken low | Mirror |
+| Exit | **Option: −20 stop / +20 target**, out by 15:15 | Same |
+
+Strike-level capitulation (step-9 style in C001) is not required; on the first example the 25650 put
+writers were still adding, but every other check agreed.
+
+**Example (2 Dec, bearish, L = 25645), blocked by the morning window and the no-chase rule (about 180
+points off the day's high), so not taken:**
+
+| | 09:50 (false, spot only) | **09:54 (real, both)** |
+|---|---|---|
+| Spot | 25643 low, closed back above | closed **25637**, then 25631 |
+| Futures own low 25751 | held (25755) → divergence | **broken** (25745, then 25730) |
+| Futures volume | 10.2k (0.3x) | **48.1k**, then 37.4k (avg about 32k; the bars before were 5–13k) |
+| Futures trade side | 43% at the bid | **71% at the bid** |
+| Futures vs VWAP | −45 | −50 |
+| NIFTY total OI, 30 min | net −15.5M | **net −13.2M**, PCR 0.791 → 0.736 |
+| SENSEX PCR | 0.691 → 0.618 | 0.665 → 0.613 |
+
+| Entry | Option, ask | Worst | Result |
+|---|---|---|---|
+| 09:50 (spot-only break) | 25600PE, 179.60 | −10.90 | +20 at 10:12 (messy) |
+| **09:55** (hold-below after the both-break) | 25600PE, 184.80 | **−3.00** | ✅ +20 at 10:15 |
+| 09:58 | 25600PE, 186.45 | −4.25 | ✅ +20 at 10:15 |
+
+No retest of 25645 came (the highest bounce was 25641 at 09:59), so a C001 entry would have been missed.
+
+| Date | Dir | Level | Entry | Option, ask | Worst | Result |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | Bear | 25645 | 09:55 | 25600PE, 184.80 | −3.0 | ✅ +20 at 10:15 (blocked by rule, not taken) |
