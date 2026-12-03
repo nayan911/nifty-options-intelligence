@@ -198,7 +198,7 @@ for one). L = a key level (day low/high, a user level, an OI wall) that has held
 | 2. Both break | Spot closes a 1m bar below L **and** futures break their own day low in the same minute or the next | Spot above L **and** futures above their own day high |
 | 3. Volume spike | Futures 1m volume on the break **≥ 1.5x** the session average (and well above the bars before) | Same |
 | 4. Flow | Futures trade side **≥ 65% at the bid** in the break bucket | ≥ 65% at the ask |
-| 5. VWAP | Futures **below** VWAP but **not stretched** (< 70 points; otherwise see C003) | Above VWAP, < 70 points |
+| 5. VWAP | Futures **below** VWAP. A stretch (≥ 70 points) is **not** a blocker when steps 2–4 and 6 are strong and there are ≥ 50 points of room to the next wall (relaxed 2026-12-03). If the break comes on thin volume or with writers not confirming, see C003 instead | Above VWAP; same stretch rule |
 | 6. OI | Total OI: net call writing over 30 min (calls − puts ≥ +5M) and PCR falling; SENSEX PCR falling too | Net put writing, PCR rising |
 | 7. Entry | If no retest within 3 min: buy ATM PE when the next 1m bar **closes below L** (hold-below) | Next 1m close above L → ATM CE |
 | Cancel | 1m close back above L, or futures back above their broken low | Mirror |
@@ -231,3 +231,45 @@ No retest of 25645 came (the highest bounce was 25641 at 09:59), so a C001 entry
 | Date | Dir | Level | Entry | Option, ask | Worst | Result |
 |---|---|---|---|---|---|---|
 | 2026-12-02 | Bear | 25645 | 09:55 | 25600PE, 184.80 | −3.0 | ✅ +20 at 10:15 (blocked by rule, not taken) |
+
+---
+
+## C005: VWAP rejection after a short-covering rally
+**Status:** WATCHING · **First seen:** 2026-12-03 · Full data: [example](examples/2026-12-03_C005_bear_vwap_25645.md)
+
+A counter-trend rally back toward futures VWAP that is powered by shorts covering rather than new buyers.
+It runs out of fuel at VWAP, and the trend resumes. VWAP is the zone where this reversal trade is taken,
+so a stretch from VWAP is not the signal here. Mirror for a dip toward VWAP from above.
+
+| Step | Bearish (rally into VWAP from below), buy PE | Bullish (dip into VWAP from above), buy CE |
+|---|---|---|
+| 1. Context | Futures below VWAP; a rally of **≥ 50 spot points** off the day low | Futures above VWAP; a dip of ≥ 50 points off the day high |
+| 2. Reach VWAP | Futures come **within 15 points** of their VWAP but no 1m close above it (or spot pokes a major level sitting near the VWAP spot-equivalent) | Within 15 points, no 1m close below |
+| 3. Push fades | The last **3+ futures 1m bars** of the push are each **< 0.7x** the session average, after the rally's earlier bars at ≥ 1x | Same |
+| 4. Short covering | Futures OI **falling** while price rises (≥ 15k lower over the last 15 min): no new longs | Futures OI falling while price falls (longs exiting) |
+| 5. Flow flips | Futures trade side moves from **≥ 65% at the ask** earlier in the rally to **bid ≥ ask** in the latest 3-min bucket | From ≥ 65% bid to ask ≥ bid |
+| 6. Trigger | Spot 1m **close back below** the level it poked (or below the last 5 bars' lows) **and** futures ≥ 10 points off their rally high → buy the ATM/1-ITM PE on the next bar | Mirror → CE |
+| 7. Room | Next support/put wall **≥ 40 points** away | Next resistance ≥ 40 points away |
+| Cancel | 1m close above the rally high, or futures close above VWAP | Mirror |
+| Exit | **Option: −20 stop / +20 target**, out by 15:15 | Same |
+
+Option-chain OI is **not** a condition. On the first example it was still bullish (PCR rising, puts
+written below, calls unwinding) and lagged the turn: at VWAP the futures tell you first.
+
+**Example (3 Dec, bearish, level 25645, futures VWAP 25827 = spot-equivalent about 25665):**
+- **The rally:** off the 10:47 low (25564), the move ran up to **25657 at 11:26** (futures 25818, 10 points under VWAP).
+- **Volume faded:** the push bars were 14.8k and 18.5k (11:21–11:22), then **2.9k, 8.8k, 4.6k, 3.0k** against an average of 12.6k.
+- **Futures OI fell while price rose:** **12.154M → 12.135M** (11:14 → 11:26).
+- **The flow flipped:** futures trade side went from **77% ask (11:12)** to 36/14, then **30/31 (11:24)**, 22/30 and **23/47 (11:30)**.
+- **Trigger:** spot closed back below 25645 at 11:28 (25638).
+
+| Entry | Option, ask | Worst | Result |
+|---|---|---|---|
+| 11:29 (after the 11:28 close) | 25650PE, 143.75 | −5.75 | ✅ +20 at 11:35 (best +37 by 11:37) |
+| 11:28 open (aggressive, on the 11:27 futures drop) | 25650PE, 140.35 | −2.3 | ✅ +20 at 11:35 |
+
+Not called live: my checks at the time were reading the bullish option OI and missed the futures fade.
+
+| Date | Dir | Level / VWAP | Entry | Option, ask | Worst | Result |
+|---|---|---|---|---|---|---|
+| 2026-12-03 | Bear | 25645 / 25827 fut | 11:29 | 25650PE, 143.75 | −5.75 | ✅ +20 at 11:35 (not taken) |
