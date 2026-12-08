@@ -71,7 +71,7 @@ class PaperTradingEngine:
         max_quote_age_seconds: float = 30.0,
         max_holding_minutes: float = 60.0,
         eod_square_off_time: time = time(15, 15, 0),
-        no_new_entries_time: time = time(15, 0, 0),
+        no_new_entries_time: Optional[time] = None,
         market_open_time: time = time(9, 15, 0),
         checkpoint_interval_seconds: float = 1.0,
         clock_skew_tolerance_seconds: float = 2.0,
@@ -136,6 +136,16 @@ class PaperTradingEngine:
         # Automatic recovery from persistent DuckDB store upon process startup
         self._recover_from_store()
 
+    def _entry_cutoff_reason(self, t: time) -> Optional[str]:
+        """Why a new entry at time `t` is too late, or None. With no_new_entries_time unset there is
+        no entry cutoff; only the EOD square-off remains, since a trade opened at or after it would be
+        force-closed at once."""
+        if self.no_new_entries_time is not None and t >= self.no_new_entries_time:
+            return f"after no-new-entries cutoff ({t} >= {self.no_new_entries_time})"
+        if t >= self.eod_square_off_time:
+            return f"at/after EOD square-off ({t} >= {self.eod_square_off_time})"
+        return None
+
     def set_system_readiness(self, readiness: Union[SystemReadiness, str]) -> None:
         """Sets the system operational readiness level, gating new trade entries when NOT_READY."""
         if isinstance(readiness, str):
@@ -197,16 +207,18 @@ class PaperTradingEngine:
                 if t < self.market_open_time:
                     logger.info("Paper entry rejected: Market not yet open (%s)", t)
                     return self._reject(EntryDecision.BEFORE_MARKET_OPEN, str(t))
-                if t >= self.no_new_entries_time:
-                    logger.info("Paper entry rejected: After no-new-entries cutoff (%s >= %s)", t, self.no_new_entries_time)
-                    return self._reject(EntryDecision.AFTER_ENTRY_CUTOFF, f"{t} >= {self.no_new_entries_time}")
+                cutoff_reason = self._entry_cutoff_reason(t)
+                if cutoff_reason:
+                    logger.info("Paper entry rejected: %s", cutoff_reason)
+                    return self._reject(EntryDecision.AFTER_ENTRY_CUTOFF, cutoff_reason)
         else:
             if t < self.market_open_time:
                 logger.info("Paper entry rejected: Market not yet open (%s)", t)
                 return self._reject(EntryDecision.BEFORE_MARKET_OPEN, str(t))
-            if t >= self.no_new_entries_time:
-                logger.info("Paper entry rejected: After no-new-entries cutoff (%s >= %s)", t, self.no_new_entries_time)
-                return self._reject(EntryDecision.AFTER_ENTRY_CUTOFF, f"{t} >= {self.no_new_entries_time}")
+            cutoff_reason = self._entry_cutoff_reason(t)
+            if cutoff_reason:
+                logger.info("Paper entry rejected: %s", cutoff_reason)
+                return self._reject(EntryDecision.AFTER_ENTRY_CUTOFF, cutoff_reason)
 
         # 2. Candidate prerequisites
         da = getattr(candidate, "derivatives_assessment", None)
@@ -1123,22 +1135,9 @@ class PaperTradingEngine:
             if callable(self.quote_provider):
                 return self.quote_provider(symbol)
             if hasattr(self.quote_provider, "quotes"):
+                from nifty_engine.data.fyers.rest_client import FyersRestClient
                 res = self.quote_provider.quotes(data={"symbols": symbol})
-                if res and res.get("s") == "ok" and res.get("d"):
-                    val = res["d"][0].get("v", {})
-                    ltp = float(val.get("lp", 0.0))
-                    raw_bid = val.get("bid")
-                    raw_ask = val.get("ask")
-                    bid = float(raw_bid) if (raw_bid is not None and float(raw_bid) > 0) else 0.0
-                    ask = float(raw_ask) if (raw_ask is not None and float(raw_ask) > 0) else 0.0
-                    quote_ts = None
-                    tt = val.get("tt")
-                    if tt is not None and int(tt) > 0:
-                        try:
-                            quote_ts = datetime.fromtimestamp(int(tt), tz=pytz.timezone("Asia/Kolkata"))
-                        except Exception:
-                            quote_ts = None
-                    return {"ltp": ltp, "bid": bid, "ask": ask, "timestamp": quote_ts}
+                return FyersRestClient.parse_quote(res, now_ist())
         except Exception as e:
             logger.debug("Failed to fetch on-demand quote for %s: %s", symbol, e)
         return None

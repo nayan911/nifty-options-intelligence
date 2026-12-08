@@ -200,8 +200,8 @@ def test_paper_entry_gating_and_realistic_fill():
     pos = engine.process_technical_candidate(cand_early, current_time=early_ts)
     assert pos is None
 
-    # 2. Reject after 15:00 IST cutoff
-    late_ts = IST.localize(datetime(2026, 11, 26, 15, 5, 0))
+    # 2. No entry cutoff by default, but nothing opens at/after the 15:15 square-off
+    late_ts = IST.localize(datetime(2026, 11, 26, 15, 16, 0))
     cand_late = create_mock_candidate(timestamp=late_ts)
     pos = engine.process_technical_candidate(cand_late, current_time=late_ts)
     assert pos is None

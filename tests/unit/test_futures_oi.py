@@ -73,5 +73,41 @@ def test_pipeline_paper_entries_stop_at_1430():
 
     store = DuckDBStore(db_path=":memory:")
     runner = MarketDataEngine(store=store)
-    assert runner.paper_engine.no_new_entries_time == time(14, 30)
+    pe = runner.paper_engine
+    assert pe.no_new_entries_time == time(14, 30)
+    assert pe._entry_cutoff_reason(time(14, 29, 59)) is None
+    assert "cutoff" in pe._entry_cutoff_reason(time(14, 30))
+    store.close()
+
+
+def test_live_quote_prefers_fresh_websocket_quote_and_times_rest_by_fetch():
+    from datetime import timedelta
+
+    from run_market_data import MarketDataEngine
+
+    from nifty_engine.core.interfaces import Tick
+    from nifty_engine.data.fyers.rest_client import FyersRestClient
+    from nifty_engine.utils.timezone import now_ist
+
+    store = DuckDBStore(db_path=":memory:")
+    runner = MarketDataEngine(store=store)
+    sym = "NSE:NIFTY26D1525950CE"
+    now = now_ist()
+    runner.latest_live_quotes[sym] = Tick(symbol=sym, ltp=65.0, bid=64.8, ask=65.0, bid_qty=75, ask_qty=150,
+                                          exchange_timestamp=now, local_timestamp=now)
+    runner.rest_client.get_quote = lambda *a, **k: (_ for _ in ()).throw(AssertionError("REST not needed"))
+    q = runner._get_live_quote(sym)
+    assert (q["bid"], q["ask"], q["timestamp"]) == (64.8, 65.0, now)
+
+    # Stale WS quote -> REST, timed by fetch time (FYERS 'tt' is only the trading date: 05:30 IST)
+    old = now - timedelta(seconds=30)
+    runner.latest_live_quotes[sym] = Tick(symbol=sym, ltp=65.0, bid=64.8, ask=65.0,
+                                          exchange_timestamp=old, local_timestamp=old)
+    day_epoch = 1796688000
+    runner.rest_client.get_quote = lambda *a, **k: {"s": "ok", "d": [{"v": {"lp": 66.0, "bid": 65.9, "ask": 66.1,
+                                                                          "tt": str(day_epoch)}}]}
+    q = runner._get_live_quote(sym)
+    assert (q["bid"], q["ask"]) == (65.9, 66.1)
+    assert abs((q["timestamp"] - now_ist()).total_seconds()) < 5
+    assert FyersRestClient.parse_quote({"s": "error"}, now) is None
     store.close()

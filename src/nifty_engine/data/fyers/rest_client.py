@@ -114,6 +114,22 @@ class FyersRestClient:
             return None
         return response
 
+    @staticmethod
+    def parse_quote(response: Any, fetched_at: datetime) -> Optional[Dict[str, Any]]:
+        """{ltp, bid, ask, timestamp} from a FYERS quotes response, or None.
+
+        The quote is timed by `fetched_at` (when the response arrived), NOT by the payload's
+        'tt': for quotes FYERS sets 'tt' to the trading date (00:00 UTC, i.e. 05:30 IST), so
+        using it made every quote look hours old and failed every freshness gate.
+        """
+        if not response or response.get("s") != "ok" or not response.get("d"):
+            return None
+        val = response["d"][0].get("v", {}) or {}
+        raw_bid, raw_ask = val.get("bid"), val.get("ask")
+        bid = float(raw_bid) if (raw_bid is not None and float(raw_bid) > 0) else 0.0
+        ask = float(raw_ask) if (raw_ask is not None and float(raw_ask) > 0) else 0.0
+        return {"ltp": float(val.get("lp") or 0.0), "bid": bid, "ask": ask, "timestamp": fetched_at}
+
     def get_futures_oi(self, symbol: str) -> Optional[Dict[str, Any]]:
         """Latest open interest of one futures contract from FYERS market depth.
 

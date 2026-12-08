@@ -107,7 +107,8 @@ class MarketDataEngine:
             loss_cooldown_minutes=settings.PAPER_LOSS_COOLDOWN_MINUTES,
             premium_stop_points=settings.PAPER_PREMIUM_STOP_POINTS,
             premium_target_points=settings.PAPER_PREMIUM_TARGET_POINTS,
-            no_new_entries_time=dt_time.fromisoformat(settings.PAPER_NO_NEW_ENTRIES_TIME),
+            no_new_entries_time=(dt_time.fromisoformat(settings.PAPER_NO_NEW_ENTRIES_TIME)
+                                 if settings.PAPER_NO_NEW_ENTRIES_TIME else None),
         )
         self.ws_client = FyersWebSocketClient(
             auth_provider=self.auth,
@@ -131,6 +132,8 @@ class MarketDataEngine:
         self.active_atm_strike: Optional[float] = None
         self.subscribed_option_symbols: Set[str] = set()
         self.active_paper_trade_symbols: Set[str] = set()
+        # Latest validated live tick per symbol (bid/ask) for contract selection and paper quotes
+        self.latest_live_quotes: Dict[str, Tick] = {}
 
         # Telemetry: Feed Age vs Exchange Network Latency
         self.last_primary_tick_time: Optional[datetime] = None
@@ -180,34 +183,25 @@ class MarketDataEngine:
         self.record_chain_seen: Set[str] = set()
         self.record_chain_failures: Dict[str, int] = {}
 
+    # A WebSocket quote older than this (by receipt time) is not used; the REST quote is tried instead.
+    WS_QUOTE_MAX_AGE_SECONDS = 5.0
+
     def _get_live_quote(self, symbol: str) -> Optional[Dict[str, Any]]:
-        """Provides on-demand authentic broker quote snapshot for paper engine."""
+        """Fresh bid/ask for one contract: the live WebSocket quote first, else a REST quote.
+
+        Subscribed contracts (ATM +/-1, both expiries, and open trades) already stream bid/ask, so
+        no API budget is spent on them. Both sources are timed by when the quote was RECEIVED;
+        the REST payload's 'tt' is only the trading date (see FyersRestClient.parse_quote).
+        """
+        tick = self.latest_live_quotes.get(symbol)
+        if tick is not None and tick.bid and tick.ask and tick.bid > 0 and tick.ask >= tick.bid:
+            age = (now_ist() - tick.local_timestamp).total_seconds()
+            if age <= self.WS_QUOTE_MAX_AGE_SECONDS:
+                return {"ltp": tick.ltp, "bid": tick.bid, "ask": tick.ask, "timestamp": tick.local_timestamp,
+                        "bid_size": tick.bid_qty, "ask_size": tick.ask_qty}
         try:
             q_res = self.rest_client.get_quote(symbol, blocking=False)
-            if q_res and q_res.get("s") == "ok" and q_res.get("d"):
-                val = q_res["d"][0].get("v", {})
-                ltp = float(val.get("lp", 0.0))
-                # Authentic broker bid/ask depth only: NEVER substitute LTP for bid or ask
-                raw_bid = val.get("bid")
-                raw_ask = val.get("ask")
-                bid = float(raw_bid) if (raw_bid is not None and float(raw_bid) > 0) else 0.0
-                ask = float(raw_ask) if (raw_ask is not None and float(raw_ask) > 0) else 0.0
-
-                # Extract authentic broker quote timestamp if available
-                quote_ts = None
-                tt = val.get("tt")
-                if tt is not None and int(tt) > 0:
-                    try:
-                        quote_ts = datetime.fromtimestamp(int(tt), tz=pytz.timezone("Asia/Kolkata"))
-                    except Exception:
-                        quote_ts = None
-
-                return {
-                    "ltp": ltp,
-                    "bid": bid,
-                    "ask": ask,
-                    "timestamp": quote_ts,
-                }
+            return FyersRestClient.parse_quote(q_res, now_ist())
         except Exception as e:
             logger.debug("Failed on-demand quote lookup for %s: %s", symbol, e)
         return None
@@ -306,6 +300,7 @@ class MarketDataEngine:
 
         # 3. Only pass verified live trading ticks to CandleBuilder and PaperTradingEngine
         if res.status == TickStatus.VALID_LIVE:
+            self.latest_live_quotes[tick.symbol] = tick
             self.live_ticks_accepted += 1
             self.symbol_stats[sym]["live"] += 1
             self.builder.process_tick(tick)
