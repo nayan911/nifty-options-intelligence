@@ -25,6 +25,7 @@ result, and the results of the blocked setups inside the range.
 
 | Date | Range | Marked | Break (time, dir) | Break trade | Inside-range setups (W/L) |
 |---|---|---|---|---|---|
+| 11 Dec | 25633–25711 (0.2–0.5x vol) | ~10:45 | 12:15 up (1.5x, fut OI +24k) | 12:25 25750CE 167.4 → TARGET; trend ran ~240 pts to 25950 | 1W / 2L (10:20 CE L, 10:30 PE L, 11:45 CE pin-break W) |
 
 ## W2: Room rule, current version vs "skip broken levels"
 
@@ -40,6 +41,13 @@ result, and the results of the blocked setups inside the range.
 
 | Date | Time | Dir | Contract, ask | Blocked by A? | Blocked by B? | Result |
 |---|---|---|---|---|---|---|
+| 11 Dec | 09:31 | CE | 25700CE 176.0 | yes | no | TARGET 09:56 |
+| 11 Dec | 09:41 | CE | 25700CE 182.25 | yes | yes (also fut OI not rising) | STOP 10:16 |
+| 11 Dec | 10:20 | CE | 25700CE 165.85 | yes | yes (also fut flow against) | STOP 10:34 |
+| 11 Dec | 10:30 | PE | 25700PE 156.4 | yes | yes | STOP 11:44 (best +18.85 first) |
+| 11 Dec | 11:45 | CE | 25700CE 155.9 | yes | yes (also fut OI) | TARGET 12:19 |
+| 11 Dec | 13:05 | CE | 25850CE 175.65 | yes | yes | TARGET 14:03 |
+| 11 Dec | 14:05 | CE | 25900CE 176.15 | yes | yes (also fut OI; short covering) | TARGET 14:06 |
 
 ## W3: Volume spike near a day extreme is a reversal warning
 
@@ -58,6 +66,11 @@ high or low, after a move of ≥150 points.
 
 | Date | Time | Extreme | RVOL | Move so far | Continuation result | Reversal result |
 |---|---|---|---|---|---|---|
+| 11 Dec | 12:20 | day high, right after the 12:15 range break | 3.4x | ~200 pts off the 25552 low | 25750CE 167.4 → TARGET (flag **wrong**) | 25750PE 123.15 → STOP |
+
+Notes, 11 Dec:
+- The 12:35 (2.4x) and 12:45 (2.1x) bars came with falling futures OI (short covering). Both were under the threshold.
+- Refinement to test: count a spike only after an extended trend, not on the first bars out of a range.
 
 ## W4: What the opening move did by 09:45
 
@@ -73,8 +86,10 @@ high or low, after a move of ≥150 points.
 
 | Date | Open | First extreme (time) | Held / failed by 09:45 | First setup after 09:30 | Result |
 |---|---|---|---|---|---|
+| 11 Dec | 25585 (gap down) | low 25552 (09:15) | failed: gap filled by 09:32 | 09:31 25700CE 176.0 (blocked by room) | TARGET 09:56 |
 
 ## Also check
 
 Bar parity (live 1m bars vs the replay) jumped on 9–10 Dec: 96–112 index minutes and up to 214
 futures minutes differed, against 0–9 before. Check the live feed before relying on the engine.
+11 Dec: 113/375 index minutes and 193/385 futures minutes differed (5 futures minutes missing live).
