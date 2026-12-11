@@ -25,7 +25,7 @@ result, and the results of the blocked setups inside the range.
 
 | Date | Range | Marked | Break (time, dir) | Break trade | Inside-range setups (W/L) |
 |---|---|---|---|---|---|
-| 11 Dec | 25633–25711 (0.2–0.5x vol) | ~10:45 | 12:15 up (1.5x, fut OI +24k) | 12:25 25750CE 167.4 → TARGET; trend ran ~240 pts to 25950 | 1W / 2L (10:20 CE L, 10:30 PE L, 11:45 CE pin-break W) |
+| 11 Dec | 25633–25713 (0.2–0.5x vol) | 11:44 (10:20 CE and 10:30 PE both stopped) | 12:15 up (1.4x, fut OI +24k) | **12:20 25750CE 159.9 → TARGET 12:34** (best +141); trend ran ~240 pts to 25950 | after marking: 1W (11:45 CE, would have been blocked); before: 2L |
 
 ## W2: Room rule, current version vs "skip broken levels"
 
@@ -46,6 +46,7 @@ result, and the results of the blocked setups inside the range.
 | 11 Dec | 10:20 | CE | 25700CE 165.85 | yes | yes (also fut flow against) | STOP 10:34 |
 | 11 Dec | 10:30 | PE | 25700PE 156.4 | yes | yes | STOP 11:44 (best +18.85 first) |
 | 11 Dec | 11:45 | CE | 25700CE 155.9 | yes | yes (also fut OI) | TARGET 12:19 |
+| 11 Dec | 12:20 | CE | 25750CE 159.9 (W1 break trade) | yes (25750/25800) | no (next zone 25803, 57 pts) | TARGET 12:34 |
 | 11 Dec | 13:05 | CE | 25850CE 175.65 | yes | yes | TARGET 14:03 |
 | 11 Dec | 14:05 | CE | 25900CE 176.15 | yes | yes (also fut OI; short covering) | TARGET 14:06 |
 
