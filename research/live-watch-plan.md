@@ -89,6 +89,30 @@ Notes, 11 Dec:
 |---|---|---|---|---|---|
 | 11 Dec | 25585 (gap down) | low 25552 (09:15) | failed: gap filled by 09:32 | 09:31 25700CE 176.0 (blocked by room) | TARGET 09:56 |
 
+## W5: 3rd touch of a trendline, and S/R zone reactions
+
+**Idea:** in a channel, the 3rd touch of a line with a rejection candle gives a quick move back to the
+nearest horizontal level. The 2nd touch right after a breakout does not.
+
+**Evidence:**
+- 11 Dec: rising line 09:55 → 12:55 → 14:15. The 3rd touch (high 25950, long upper wick, futures OI +5k,
+  57% of futures volume at the bid) → 25950PE at 14:20, ask 133.70 → +20 at 14:31. The move stopped
+  exactly at the 25890–25900 horizontal zone, then bounced.
+- 11 Dec: the 2nd touch at 12:55, 40 minutes after the range break, did not reverse the trend.
+
+**How it's tracked:** `scripts/structure.py` runs in every 5m-close live check. It finds trendlines
+(2 touches = tentative, 3+ = live), channels and S/R zones (intraday swings, the levels map, PDC/PDH/PDL,
+day open, OI walls). It reports TOUCH / REJECTION / BREAK / RETEST of the last closed candle, with the
+touch number.
+
+**Rule to track:** fade a 3rd-or-later touch only on a closed 5m rejection candle, with futures OI rising
+on that candle and a move of 150+ points behind it. Target +20, or the nearest horizontal zone, whichever
+comes first; never aim for the far line.
+
+| Date | Time | Line / zone (touch #) | Reaction | Trade (contract, ask) | Result |
+|---|---|---|---|---|---|
+| 11 Dec | 14:15 | rising resistance 09:55 → 12:55 → 14:15 (#3) | rejection, wick, fut OI +5k | 25950PE 133.70 @ 14:20 | TARGET 14:31 (best +28.9) |
+
 ## Also check
 
 Bar parity (live 1m bars vs the replay) jumped on 9–10 Dec: 96–112 index minutes and up to 214

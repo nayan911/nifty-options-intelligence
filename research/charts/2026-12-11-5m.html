@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIFTY 5m — 11 Dec 2026</title>
+<style>
+  :root {
+    --surface: #ffffff; --text: #191919; --text-2: #666666; --grid: #ececec; --axis: #c8c8c8;
+    --up: #0aac23; --down: #dc3c3d; --note: #257de0; --box: rgba(37,125,224,.08); --vol: #b4b4b4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface: #191919; --text: #efefef; --text-2: #9c9c9c; --grid: #2a2a2a; --axis: #444;
+      --up: #0aac23; --down: #e5484d; --note: #338ced; --box: rgba(51,140,237,.12); --vol: #5a5a5a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --surface: #191919; --text: #efefef; --text-2: #9c9c9c; --grid: #2a2a2a; --axis: #444;
+    --up: #0aac23; --down: #e5484d; --note: #338ced; --box: rgba(51,140,237,.12); --vol: #5a5a5a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--text);
+         font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 32px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--text-2); margin: 0 0 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--text-2); font-size: 13px; margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .chart { position: relative; }
+  svg { display: block; width: 100%; overflow: visible; }
+  svg text { fill: var(--text-2); font-size: 11px; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--text);
+         border: 1px solid var(--axis); border-radius: 6px; padding: 8px 10px; font-size: 12px;
+         box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; display: none; z-index: 2; }
+  .tip b { font-variant-numeric: tabular-nums; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 18px 0 4px; }
+  ul.notes { color: var(--text-2); font-size: 13px; padding-left: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>NIFTY 50 — 5-minute candles, Fri 11 Dec 2026</h1>
+  <p class="sub" id="sub"></p>
+  <div class="legend">
+    <span><i style="background:var(--up)"></i>Up candle</span>
+    <span><i style="background:var(--down)"></i>Down candle</span>
+    <span><i style="background:var(--box);outline:1px dashed var(--note)"></i>Midday range 25633–25713</span>
+    <span><i style="background:var(--text-2);height:2px"></i>Prev. close 25723</span>
+    <span><i style="background:var(--note);border-radius:50%"></i>Graded entry</span>
+    <span><i style="background:var(--down);height:2px"></i>Detected resistance line</span>
+    <span><i style="background:var(--up);height:2px"></i>Detected support line (dashed = broken)</span>
+  </div>
+  <div class="chart" id="chart"><svg id="price"></svg><div class="tip" id="tip"></div></div>
+  <h2>Futures volume per 5m — blue = 2.5x or more of the day average; hover a bar for details</h2>
+  <div class="chart"><svg id="vol"></svg></div>
+  <ul class="notes">
+    <li>09:15 gap down to 25552; gap half-filled at 09:25 → open-fail CE 09:30 hit +20.</li>
+    <li>10:15–12:10 range 25633–25713 on 0.1–0.6x volume; 12:15 closed out of it with futures OI +24k → 25750CE at 12:20 hit +20 in 14 min.</li>
+    <li>Trend ran to 25950 by 14:15 (day high 25954 in the last candle), with futures OI mostly falling — short covering.</li>
+  </ul>
+</main>
+<script>
+const B = [{"t": "09:15", "o": 25585.2, "h": 25645.75, "l": 25551.55, "c": 25637.55, "v": 297440, "rv": 6.6, "oi": null}, {"t": "09:20", "o": 25637.3, "h": 25670.2, "l": 25619.3, "c": 25625.0, "v": 79885, "rv": 1.8, "oi": 17680}, {"t": "09:25", "o": 25625.85, "h": 25680.35, "l": 25617.75, "c": 25667.5, "v": 64545, "rv": 1.4, "oi": 3900}, {"t": "09:30", "o": 25667.45, "h": 25724.75, "l": 25664.45, "c": 25691.45, "v": 145665, "rv": 3.2, "oi": 13520}, {"t": "09:35", "o": 25691.6, "h": 25703.3, "l": 25679.75, "c": 25697.7, "v": 44590, "rv": 1.0, "oi": -4290}, {"t": "09:40", "o": 25697.15, "h": 25728.8, "l": 25695.95, "c": 25711.85, "v": 36270, "rv": 0.8, "oi": 3510}, {"t": "09:45", "o": 25711.7, "h": 25735.8, "l": 25708.2, "c": 25718.3, "v": 55445, "rv": 1.2, "oi": 1690}, {"t": "09:50", "o": 25717.6, "h": 25735.2, "l": 25699.4, "c": 25734.7, "v": 45825, "rv": 1.0, "oi": 9555}, {"t": "09:55", "o": 25734.35, "h": 25754.45, "l": 25729.0, "c": 25741.2, "v": 51480, "rv": 1.1, "oi": 10075}, {"t": "10:00", "o": 25740.75, "h": 25743.4, "l": 25716.95, "c": 25727.35, "v": 29900, "rv": 0.7, "oi": 10465}, {"t": "10:05", "o": 25727.45, "h": 25751.95, "l": 25723.9, "c": 25744.2, "v": 31655, "rv": 0.7, "oi": 4615}, {"t": "10:10", "o": 25743.75, "h": 25744.35, "l": 25706.35, "c": 25706.8, "v": 24050, "rv": 0.5, "oi": 6045}, {"t": "10:15", "o": 25707.3, "h": 25709.35, "l": 25679.75, "c": 25704.8, "v": 57200, "rv": 1.3, "oi": 10140}, {"t": "10:20", "o": 25704.65, "h": 25713.3, "l": 25678.7, "c": 25678.7, "v": 40235, "rv": 0.9, "oi": 11180}, {"t": "10:25", "o": 25678.65, "h": 25687.4, "l": 25669.2, "c": 25671.5, "v": 28795, "rv": 0.6, "oi": 5070}, {"t": "10:30", "o": 25671.45, "h": 25685.65, "l": 25656.9, "c": 25659.8, "v": 31395, "rv": 0.7, "oi": 11440}, {"t": "10:35", "o": 25660.0, "h": 25669.3, "l": 25646.35, "c": 25660.65, "v": 34710, "rv": 0.8, "oi": 3575}, {"t": "10:40", "o": 25660.0, "h": 25668.0, "l": 25646.85, "c": 25646.85, "v": 23205, "rv": 0.5, "oi": 4030}, {"t": "10:45", "o": 25646.95, "h": 25647.35, "l": 25633.45, "c": 25639.05, "v": 35100, "rv": 0.8, "oi": 4290}, {"t": "10:50", "o": 25638.6, "h": 25658.15, "l": 25633.0, "c": 25642.45, "v": 25870, "rv": 0.6, "oi": 1690}, {"t": "10:55", "o": 25642.35, "h": 25683.5, "l": 25640.25, "c": 25670.8, "v": 53365, "rv": 1.2, "oi": -14430}, {"t": "11:00", "o": 25670.2, "h": 25691.0, "l": 25664.1, "c": 25689.5, "v": 23075, "rv": 0.5, "oi": 4615}, {"t": "11:05", "o": 25688.8, "h": 25691.95, "l": 25669.4, "c": 25677.15, "v": 19955, "rv": 0.4, "oi": 4875}, {"t": "11:10", "o": 25676.6, "h": 25678.15, "l": 25640.0, "c": 25640.4, "v": 26780, "rv": 0.6, "oi": 17550}, {"t": "11:15", "o": 25640.8, "h": 25668.0, "l": 25633.25, "c": 25664.8, "v": 10205, "rv": 0.2, "oi": 1950}, {"t": "11:20", "o": 25664.75, "h": 25677.1, "l": 25647.05, "c": 25647.8, "v": 12805, "rv": 0.3, "oi": 2665}, {"t": "11:25", "o": 25647.85, "h": 25668.35, "l": 25647.6, "c": 25666.15, "v": 8190, "rv": 0.2, "oi": 2015}, {"t": "11:30", "o": 25666.05, "h": 25672.5, "l": 25658.8, "c": 25659.65, "v": 35815, "rv": 0.8, "oi": -5720}, {"t": "11:35", "o": 25659.4, "h": 25667.65, "l": 25657.25, "c": 25662.55, "v": 19175, "rv": 0.4, "oi": -9620}, {"t": "11:40", "o": 25662.1, "h": 25701.7, "l": 25661.05, "c": 25697.55, "v": 37635, "rv": 0.8, "oi": -6110}, {"t": "11:45", "o": 25697.45, "h": 25708.9, "l": 25688.65, "c": 25690.05, "v": 35230, "rv": 0.8, "oi": 780}, {"t": "11:50", "o": 25690.0, "h": 25710.95, "l": 25679.9, "c": 25704.0, "v": 17225, "rv": 0.4, "oi": 3770}, {"t": "11:55", "o": 25703.75, "h": 25707.4, "l": 25689.6, "c": 25690.9, "v": 7930, "rv": 0.2, "oi": 715}, {"t": "12:00", "o": 25690.9, "h": 25700.95, "l": 25685.6, "c": 25699.45, "v": 6630, "rv": 0.1, "oi": 2730}, {"t": "12:05", "o": 25699.0, "h": 25710.1, "l": 25687.75, "c": 25702.7, "v": 10270, "rv": 0.2, "oi": 2015}, {"t": "12:10", "o": 25702.85, "h": 25703.65, "l": 25685.1, "c": 25690.95, "v": 5395, "rv": 0.1, "oi": 2730}, {"t": "12:15", "o": 25690.45, "h": 25746.5, "l": 25685.6, "c": 25746.5, "v": 61945, "rv": 1.4, "oi": 24440}, {"t": "12:20", "o": 25745.95, "h": 25771.75, "l": 25745.85, "c": 25762.85, "v": 153855, "rv": 3.4, "oi": 7735}, {"t": "12:25", "o": 25762.65, "h": 25777.8, "l": 25746.7, "c": 25776.35, "v": 62010, "rv": 1.4, "oi": 72215}, {"t": "12:30", "o": 25776.25, "h": 25795.05, "l": 25774.8, "c": 25790.9, "v": 51090, "rv": 1.1, "oi": 5590}, {"t": "12:35", "o": 25790.75, "h": 25830.2, "l": 25781.3, "c": 25814.2, "v": 115050, "rv": 2.6, "oi": -7930}, {"t": "12:40", "o": 25813.7, "h": 25829.95, "l": 25809.55, "c": 25818.9, "v": 77285, "rv": 1.7, "oi": 23335}, {"t": "12:45", "o": 25818.15, "h": 25868.85, "l": 25818.0, "c": 25862.85, "v": 102570, "rv": 2.3, "oi": -19305}, {"t": "12:50", "o": 25863.3, "h": 25864.55, "l": 25843.35, "c": 25849.35, "v": 57655, "rv": 1.3, "oi": 10205}, {"t": "12:55", "o": 25849.75, "h": 25891.2, "l": 25849.75, "c": 25866.6, "v": 85020, "rv": 1.9, "oi": -11570}, {"t": "13:00", "o": 25866.45, "h": 25877.65, "l": 25852.85, "c": 25865.65, "v": 37180, "rv": 0.8, "oi": 6500}, {"t": "13:05", "o": 25865.3, "h": 25885.65, "l": 25865.3, "c": 25876.55, "v": 48230, "rv": 1.1, "oi": -1365}, {"t": "13:10", "o": 25876.65, "h": 25878.0, "l": 25859.85, "c": 25873.65, "v": 65325, "rv": 1.5, "oi": -3250}, {"t": "13:15", "o": 25872.6, "h": 25884.15, "l": 25865.95, "c": 25869.95, "v": 25220, "rv": 0.6, "oi": 11050}, {"t": "13:20", "o": 25870.15, "h": 25885.9, "l": 25868.95, "c": 25878.0, "v": 21970, "rv": 0.5, "oi": 8255}, {"t": "13:25", "o": 25878.5, "h": 25888.45, "l": 25874.7, "c": 25885.55, "v": 18655, "rv": 0.4, "oi": 6175}, {"t": "13:30", "o": 25885.7, "h": 25901.35, "l": 25882.6, "c": 25887.05, "v": 37635, "rv": 0.8, "oi": 11115}, {"t": "13:35", "o": 25886.7, "h": 25900.55, "l": 25880.75, "c": 25891.15, "v": 28600, "rv": 0.6, "oi": 16900}, {"t": "13:40", "o": 25891.45, "h": 25904.5, "l": 25885.2, "c": 25887.55, "v": 19240, "rv": 0.4, "oi": 2990}, {"t": "13:45", "o": 25887.85, "h": 25894.45, "l": 25868.4, "c": 25873.9, "v": 26780, "rv": 0.6, "oi": 4745}, {"t": "13:50", "o": 25872.9, "h": 25876.75, "l": 25860.95, "c": 25872.25, "v": 23790, "rv": 0.5, "oi": 6175}, {"t": "13:55", "o": 25871.95, "h": 25898.05, "l": 25866.75, "c": 25896.6, "v": 32760, "rv": 0.7, "oi": 17810}, {"t": "14:00", "o": 25896.2, "h": 25920.0, "l": 25894.7, "c": 25917.3, "v": 80470, "rv": 1.8, "oi": -3055}, {"t": "14:05", "o": 25916.9, "h": 25942.05, "l": 25915.75, "c": 25927.6, "v": 72475, "rv": 1.6, "oi": -30680}, {"t": "14:10", "o": 25925.55, "h": 25943.75, "l": 25923.15, "c": 25936.65, "v": 43745, "rv": 1.0, "oi": 5330}, {"t": "14:15", "o": 25936.5, "h": 25950.2, "l": 25925.5, "c": 25935.15, "v": 64805, "rv": 1.4, "oi": 5330}, {"t": "14:20", "o": 25934.55, "h": 25941.2, "l": 25923.95, "c": 25924.6, "v": 25805, "rv": 0.6, "oi": 5395}, {"t": "14:25", "o": 25924.1, "h": 25933.0, "l": 25908.15, "c": 25911.6, "v": 40430, "rv": 0.9, "oi": -8125}, {"t": "14:30", "o": 25911.85, "h": 25913.55, "l": 25885.15, "c": 25886.85, "v": 25610, "rv": 0.6, "oi": 780}, {"t": "14:35", "o": 25886.2, "h": 25910.55, "l": 25885.2, "c": 25909.2, "v": 21450, "rv": 0.5, "oi": 6825}, {"t": "14:40", "o": 25909.35, "h": 25920.65, "l": 25904.3, "c": 25906.25, "v": 16250, "rv": 0.4, "oi": 3640}, {"t": "14:45", "o": 25906.65, "h": 25941.15, "l": 25906.05, "c": 25938.35, "v": 43485, "rv": 1.0, "oi": 9750}, {"t": "14:50", "o": 25938.05, "h": 25938.35, "l": 25928.25, "c": 25932.05, "v": 11245, "rv": 0.3, "oi": 3705}, {"t": "14:55", "o": 25931.25, "h": 25931.8, "l": 25918.55, "c": 25919.05, "v": 20150, "rv": 0.4, "oi": 5395}, {"t": "15:00", "o": 25918.35, "h": 25922.3, "l": 25901.2, "c": 25904.7, "v": 30355, "rv": 0.7, "oi": 7020}, {"t": "15:05", "o": 25905.25, "h": 25920.85, "l": 25901.9, "c": 25910.35, "v": 48815, "rv": 1.1, "oi": 13520}, {"t": "15:10", "o": 25912.05, "h": 25914.55, "l": 25903.3, "c": 25909.5, "v": 19955, "rv": 0.4, "oi": 15860}, {"t": "15:15", "o": 25910.15, "h": 25930.35, "l": 25909.9, "c": 25928.75, "v": 20605, "rv": 0.5, "oi": 0}, {"t": "15:20", "o": 25928.25, "h": 25947.7, "l": 25927.75, "c": 25943.35, "v": 60645, "rv": 1.4, "oi": -11245}, {"t": "15:25", "o": 25943.25, "h": 25953.9, "l": 25937.4, "c": 25942.95, "v": 54665, "rv": 1.2, "oi": 13650}];
+const MARKS = [
+  { t: "09:25", side: "CE", label: "open-fail CE → +20" },
+  { t: "12:15", side: "CE", label: "range break CE → +20" },
+];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const hi = Math.max(...B.map(b => b.h)), lo = Math.min(...B.map(b => b.l));
+const last = B[B.length - 1];
+document.getElementById("sub").textContent =
+  `Open ${B[0].o.toFixed(0)} · High ${hi.toFixed(0)} · Low ${lo.toFixed(0)} · Close ${last.c.toFixed(0)} · ` +
+  `${(last.c - 25723.3 >= 0 ? "+" : "")}${(last.c - 25723.3).toFixed(0)} vs prev. close`;
+
+function draw() {
+  const W = document.getElementById("chart").clientWidth;
+  const m = { l: 8, r: 52, t: 10, b: 22 }, H = Math.max(320, Math.min(520, W * 0.5));
+  const svg = document.getElementById("price"); svg.innerHTML = ""; svg.setAttribute("height", H);
+  const pw = W - m.l - m.r, ph = H - m.t - m.b, step = pw / B.length;
+  const yMin = Math.floor((lo - 15) / 50) * 50, yMax = Math.ceil((hi + 15) / 50) * 50;
+  const y = v => m.t + ph * (1 - (v - yMin) / (yMax - yMin));
+  const x = i => m.l + step * (i + 0.5);
+  const idx = t => B.findIndex(b => b.t === t);
+  for (let v = yMin; v <= yMax; v += 50) {
+    el("line", { x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v), stroke: css("--grid") }, svg);
+    el("text", { x: m.l + pw + 6, y: y(v) + 4 }, svg).textContent = v;
+  }
+  B.forEach((b, i) => { if (b.t.endsWith(":00") && (b.t.slice(0, 2) % 1 === 0)) {
+    const t = el("text", { x: x(i), y: H - 6, "text-anchor": "middle" }, svg); t.textContent = b.t; } });
+  // range box
+  const r0 = idx("10:15"), r1 = idx("12:10");
+  el("rect", { x: x(r0) - step / 2, width: step * (r1 - r0 + 1), y: y(25713), height: y(25633) - y(25713),
+    fill: css("--box"), stroke: css("--note"), "stroke-dasharray": "4 3", rx: 3 }, svg);
+  // prev close
+  el("line", { x1: m.l, x2: m.l + pw, y1: y(25723.3), y2: y(25723.3), stroke: css("--text-2"), "stroke-dasharray": "2 4" }, svg);
+  // detected trendlines (as of the structure snapshot)
+  const S = {
+ "day": "2026-12-11",
+ "at": "14:15",
+ "lines": [
+  {
+   "kind": "RES",
+   "t1": "09:55",
+   "i1": 8,
+   "p1": 25754.45,
+   "slope": 3.798611111111111,
+   "touches": [
+    "09:55",
+    "12:55",
+    "14:15"
+   ],
+   "broken": null
+  },
+  {
+   "kind": "RES",
+   "t1": "09:55",
+   "i1": 8,
+   "p1": 25754.45,
+   "slope": 3.3344444444444283,
+   "touches": [
+    "09:55",
+    "13:40"
+   ],
+   "broken": "14:05"
+  },
+  {
+   "kind": "RES",
+   "t1": "11:05",
+   "i1": 22,
+   "p1": 25691.95,
+   "slope": 9.056818181818182,
+   "touches": [
+    "11:05",
+    "12:55"
+   ],
+   "broken": null
+  },
+  {
+   "kind": "RES",
+   "t1": "12:55",
+   "i1": 44,
+   "p1": 25891.2,
+   "slope": 1.477777777777697,
+   "touches": [
+    "12:55",
+    "13:40"
+   ],
+   "broken": "14:00"
+  },
+  {
+   "kind": "SUP",
+   "t1": "12:10",
+   "i1": 35,
+   "p1": 25685.1,
+   "slope": 8.792500000000109,
+   "touches": [
+    "12:10",
+    "13:50"
+   ],
+   "broken": null
+  }
+ ],
+ "zones": [
+  {
+   "lo": 25803.0,
+   "hi": 25843.0,
+   "label": "MEDIUM S/R zone",
+   "src": "map"
+  },
+  {
+   "lo": 25832.0,
+   "hi": 25856.0,
+   "label": "15m swing low 10 Dec 09:15 + 15m swing low 10 Dec 11:15 + PD mid",
+   "src": "map"
+  },
+  {
+   "lo": 25878.0,
+   "hi": 25895.0,
+   "label": "MEDIUM S/R zone + 15m swing low 09 Dec 10:45 + 15m swing high 10 Dec 12:00",
+   "src": "map"
+  },
+  {
+   "lo": 25908.0,
+   "hi": 25908.0,
+   "label": "15m swing low 08 Dec 15:15",
+   "src": "map"
+  },
+  {
+   "lo": 25967.0,
+   "hi": 25972.0,
+   "label": "15m swing high 09 Dec 12:30",
+   "src": "map"
+  },
+  {
+   "lo": 25975.0,
+   "hi": 26009.0,
+   "label": "MAJOR S/R zone + PMH (prev month high) + OI call wall",
+   "src": "map/oi"
+  },
+  {
+   "lo": 26008.0,
+   "hi": 26010.0,
+   "label": "PDH",
+   "src": "map/session"
+  },
+  {
+   "lo": 26042.0,
+   "hi": 26042.0,
+   "label": "09 Dec high",
+   "src": "map"
+  },
+  {
+   "lo": 26058.0,
+   "hi": 26104.0,
+   "label": "MEDIUM S/R zone",
+   "src": "map"
+  }
+ ]
+};
+  const iAt = idx(S.at);
+  S.lines.forEach(L => {
+    const i1 = idx(L.t1), i2 = L.broken ? idx(L.broken) : Math.min(B.length - 1, iAt + 6);
+    const yv = i => L.p1 + L.slope * (i - i1);
+    el("line", { x1: x(i1), y1: y(yv(i1)), x2: x(i2), y2: y(yv(i2)), stroke: L.kind === "RES" ? css("--down") : css("--up"),
+      "stroke-width": L.broken ? 1 : 2, "stroke-dasharray": L.broken ? "5 4" : "none", opacity: L.broken ? 0.6 : 0.9 }, svg);
+    if (!L.broken) { const t = el("text", { x: x(i2) + 4, y: y(yv(i2)) + 4 }, svg);
+      t.textContent = `${L.touches.length} touches`; }
+  });
+  el("line", { x1: x(iAt) + step / 2, x2: x(iAt) + step / 2, y1: m.t, y2: m.t + ph, stroke: css("--axis"), "stroke-dasharray": "2 3" }, svg);
+  el("text", { x: x(iAt) + step / 2 + 4, y: m.t + 12 }, svg).textContent = `lines as seen at ${S.at} close`;
+  // candles
+  const bw = Math.max(2, step * 0.62);
+  B.forEach((b, i) => {
+    const c = b.c >= b.o ? css("--up") : css("--down");
+    el("line", { x1: x(i), x2: x(i), y1: y(b.h), y2: y(b.l), stroke: c, "stroke-width": 1.2 }, svg);
+    const top = y(Math.max(b.o, b.c)), h = Math.max(1, Math.abs(y(b.o) - y(b.c)));
+    el("rect", { x: x(i) - bw / 2, y: top, width: bw, height: h, fill: c, rx: Math.min(1.5, bw / 4) }, svg);
+  });
+  // entry marks (at the close of the signal candle)
+  MARKS.forEach(mk => { const i = idx(mk.t); if (i < 0) return; const b = B[i];
+    el("circle", { cx: x(i) + step / 2, cy: y(b.c), r: 4.5, fill: css("--note"), stroke: css("--surface"), "stroke-width": 2 }, svg);
+    const t = el("text", { x: x(i) + step / 2 + 8, y: y(b.c) + 16, fill: css("--text") }, svg);
+    t.textContent = `${mk.label}`; t.style.fill = css("--text"); });
+  // high/low labels
+  const iH = B.findIndex(b => b.h === hi), iL = B.findIndex(b => b.l === lo);
+  el("text", { x: x(iH), y: y(hi) - 6, "text-anchor": "middle" }, svg).textContent = `${hi.toFixed(0)}`;
+  el("text", { x: x(iL) + 8, y: y(lo) + 4 }, svg).textContent = `${lo.toFixed(0)} low`;
+  // hover
+  const cross = el("line", { y1: m.t, y2: m.t + ph, stroke: css("--axis"), visibility: "hidden" }, svg);
+  const hit = el("rect", { x: m.l, y: m.t, width: pw, height: ph, fill: "transparent" }, svg);
+  const tip = document.getElementById("tip");
+  hit.addEventListener("pointermove", e => {
+    const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(B.length - 1, Math.floor((e.clientX - r.left - m.l) / step)));
+    const b = B[i]; cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    const ch = b.c - b.o;
+    tip.innerHTML = `<b>${b.t}</b> ${ch >= 0 ? "▲ up" : "▼ down"} ${Math.abs(ch).toFixed(1)}<br>` +
+      `O <b>${b.o.toFixed(1)}</b> H <b>${b.h.toFixed(1)}</b> L <b>${b.l.toFixed(1)}</b> C <b>${b.c.toFixed(1)}</b><br>` +
+      `Fut vol <b>${b.v ? (b.v / 1000).toFixed(0) + "k" : "–"}</b> (${b.rv ?? "–"}x) · Fut OI <b>${b.oi == null ? "–" : (b.oi >= 0 ? "+" : "") + (b.oi / 1000).toFixed(0) + "k"}</b>`;
+    tip.style.display = "block";
+    const tx = x(i) + 14, tw = tip.offsetWidth;
+    tip.style.left = (tx + tw > W ? x(i) - tw - 14 : tx) + "px"; tip.style.top = (m.t + 6) + "px";
+  });
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); });
+
+  // volume chart
+  const vs = document.getElementById("vol"); vs.innerHTML = ""; const VH = 110; vs.setAttribute("height", VH);
+  const vmax = Math.max(...B.map(b => b.v || 0)), vy = v => 4 + (VH - 24) * (1 - v / vmax);
+  B.forEach((b, i) => { if (!b.v) return;
+    const r = el("rect", { x: x(i) - bw / 2, y: vy(b.v), width: bw, height: VH - 20 - vy(b.v),
+      fill: b.rv >= 2.5 ? css("--note") : css("--vol"), rx: Math.min(1.5, bw / 4) }, vs);
+    const ti = el("title", {}, r); ti.textContent = `${b.t}  ${(b.v / 1000).toFixed(0)}k (${b.rv}x)  fut OI ${b.oi == null ? "–" : (b.oi / 1000).toFixed(0) + "k"}`; });
+  B.forEach((b, i) => { if (b.t.endsWith(":00")) el("text", { x: x(i), y: VH - 4, "text-anchor": "middle" }, vs).textContent = b.t; });
+  el("text", { x: m.l + pw + 6, y: vy(vmax) + 8 }, vs).textContent = `${(vmax / 1000).toFixed(0)}k`;
+}
+draw();
+addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+</script>
+</body>
+</html>
