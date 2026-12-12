@@ -316,6 +316,7 @@ def main():
     ap.add_argument("--merge", type=float, default=8, help="levels closer than this merge into one zone")
     ap.add_argument("--show", type=int, default=4, help="zones to list on each side of price")
     ap.add_argument("--near", type=float, default=150, help="only show structure within this distance of price")
+    ap.add_argument("--long-tf", default="15m", help="multi-day line timeframes to use: any of 15m,60m,D (default 15m only)")
     ap.add_argument("--levels-json", help="major_levels output to use (default data/levels/<day>.json)")
     ap.add_argument("--json", help="write lines/zones to this file (for charts)")
     a = ap.parse_args()
@@ -349,8 +350,9 @@ def main():
     bar_end = dt.datetime(a.day.year, a.day.month, a.day.day, *map(int, bars[-1].t.split(":")), tzinfo=IST) + dt.timedelta(minutes=5)
     longs = []
     open_ = dt.datetime(a.day.year, a.day.month, a.day.day, 9, 15, tzinfo=IST)
+    tfs = {x.strip() for x in a.long_tf.split(",") if x.strip()}
     for z, ln in long_lines(a.day, a.levels_json, bar_end):
-        if abs(z.mid - px) > a.near:
+        if ln["timeframe"] not in tfs or abs(z.mid - px) > a.near:
             continue
         if ln["status"] == "ACTIVE":  # did today's 5m closes break it? (2 consecutive closes beyond, like major_levels)
             step = {"60m": 60, "15m": 15}.get(ln["timeframe"])
@@ -385,7 +387,7 @@ def main():
         if r.slope * s.slope > 0 and abs(r.slope - s.slope) <= 0.4 * max(abs(r.slope), abs(s.slope)):
             print(f"  CHANNEL {'UP' if r.slope > 0 else 'DOWN'}: {s.at(n - 1):.0f} - {r.at(n - 1):.0f} "
                   f"(width {r.at(n - 1) - s.at(n - 1):.0f}); price at {100 * (px - s.at(n - 1)) / max(r.at(n - 1) - s.at(n - 1), 1):.0f}% of it")
-    print("Long-running trendlines (daily / 60m / 15m, value projected to now):")
+    print(f"Multi-day trendlines ({a.long_tf}, value projected to now):")
     if not longs:
         print("  none within range" + ("" if (REPO / "data" / "levels" / f"{a.day}.json").exists() or a.levels_json
                                         else " (no data/levels/<day>.json - run major_levels.py)"))
