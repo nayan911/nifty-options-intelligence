@@ -10,6 +10,9 @@ What it finds
               that no 5m close has crossed by more than --brk points since the first touch.
               Touch = a swing point (or the live candle) within --tol of the line.
               Two same-direction lines of similar slope = a channel.
+  Long lines  daily / 60m / 15m trendlines found pre-market by major_levels.py
+              (data/levels/<day>.json), projected to the current time; they also count
+              as levels for events and room.
   Zones       intraday: swing highs/lows that cluster within --zone-w points (2+ touches);
               map: research/levels/<date>.md (immediate levels + S/R zones);
               session: day open, prev close/high/low; OI: call wall / put wall.
@@ -252,7 +255,32 @@ def events(bars, lines, zones, a):
     return ev
 
 
+def long_lines(day: dt.date, path: str | None, now: dt.datetime) -> list[tuple[Zone, dict]]:
+    """Multi-day lines from major_levels.py (data/levels/<day>.json), projected to `now`.
+    value_today is the line at the first bar of the day; 60m/15m lines move per bar after that."""
+    p = Path(path) if path else REPO / "data" / "levels" / f"{day}.json"
+    if not p.exists():
+        return []
+    open_ = dt.datetime(day.year, day.month, day.day, 9, 15, tzinfo=IST)
+    mins = max(0.0, (now - open_).total_seconds() / 60)
+    per = {"D": None, "60m": 60, "15m": 15}
+    out = []
+    for ln in json.loads(p.read_text()).get("lines", []):
+        step = per.get(ln["timeframe"])
+        v = ln["value_today"] + (ln["slope_per_bar"] * mins / step if step else 0)
+        kind = "support" if ln["kind"] == "SUPPORT" else "resistance"
+        tag = "" if ln["confirmed"] else " tentative"
+        first = ln["touch_dates"][0]
+        label = f"{ln['timeframe']} {kind} line{tag} ({ln['touches']}t since {first})"
+        if ln["status"] == "BROKEN":
+            label = f"BROKEN {ln['timeframe']} {kind} line (broke {ln['broken_on']})"
+        out.append((Zone(v, v, label, "long"), ln))
+    return out
+
+
 def short(label: str) -> str:
+    if "line" in label:  # trendline labels are already short
+        return label
     parts = [p.strip() for p in label.split(";") if not p.strip().startswith("FUT ")]
     label = parts[0] if parts else label
     return label.replace(" (prev day high)", "").replace(" (prev day low)", "").strip()[:34]
@@ -288,6 +316,7 @@ def main():
     ap.add_argument("--merge", type=float, default=8, help="levels closer than this merge into one zone")
     ap.add_argument("--show", type=int, default=4, help="zones to list on each side of price")
     ap.add_argument("--near", type=float, default=150, help="only show structure within this distance of price")
+    ap.add_argument("--levels-json", help="major_levels output to use (default data/levels/<day>.json)")
     ap.add_argument("--json", help="write lines/zones to this file (for charts)")
     a = ap.parse_args()
 
@@ -317,6 +346,27 @@ def main():
         if w[0]: zones.append(Zone(w[0], w[0], "OI call wall", "oi"))
         if w[1]: zones.append(Zone(w[1], w[1], "OI put wall", "oi"))
     zones += map_levels(a.day)
+    bar_end = dt.datetime(a.day.year, a.day.month, a.day.day, *map(int, bars[-1].t.split(":")), tzinfo=IST) + dt.timedelta(minutes=5)
+    longs = []
+    open_ = dt.datetime(a.day.year, a.day.month, a.day.day, 9, 15, tzinfo=IST)
+    for z, ln in long_lines(a.day, a.levels_json, bar_end):
+        if abs(z.mid - px) > a.near:
+            continue
+        if ln["status"] == "ACTIVE":  # did today's 5m closes break it? (2 consecutive closes beyond, like major_levels)
+            step = {"60m": 60, "15m": 15}.get(ln["timeframe"])
+            sup = ln["kind"] == "SUPPORT"
+            run = 0
+            for i, b in enumerate(bars):
+                mins = (i + 1) * 5
+                v = ln["value_today"] + (ln["slope_per_bar"] * mins / step if step else 0)
+                beyond = (b.c < v - a.brk) if sup else (b.c > v + a.brk)
+                run = run + 1 if beyond else 0
+                if run == 2:
+                    ln = dict(ln, status="BROKEN", broken_on=f"today {bars[i - 1].t}")
+                    z.label = f"BROKEN {ln['timeframe']} {'support' if sup else 'resistance'} line (broke {ln['broken_on']})"
+                    break
+        longs.append((z, ln))
+    zones += [z for z, _ in longs]
     zones = merge_zones([z for z in zones if abs(z.mid - px) <= a.near], a.merge)
 
     t = lambda i: bars[i].t
@@ -335,6 +385,14 @@ def main():
         if r.slope * s.slope > 0 and abs(r.slope - s.slope) <= 0.4 * max(abs(r.slope), abs(s.slope)):
             print(f"  CHANNEL {'UP' if r.slope > 0 else 'DOWN'}: {s.at(n - 1):.0f} - {r.at(n - 1):.0f} "
                   f"(width {r.at(n - 1) - s.at(n - 1):.0f}); price at {100 * (px - s.at(n - 1)) / max(r.at(n - 1) - s.at(n - 1), 1):.0f}% of it")
+    print("Long-running trendlines (daily / 60m / 15m, value projected to now):")
+    if not longs:
+        print("  none within range" + ("" if (REPO / "data" / "levels" / f"{a.day}.json").exists() or a.levels_json
+                                        else " (no data/levels/<day>.json - run major_levels.py)"))
+    for z, ln in sorted(longs, key=lambda x: -x[0].mid):
+        print(f"  {ln['timeframe']:>3} {ln['kind'][:3]} {z.mid:8.1f} | {ln['slope_per_bar']:+.1f}/bar | {ln['touches']} touches: "
+              f"{', '.join(ln['touch_dates'][-4:])} | {ln['status']}{' ' + ln['broken_on'] if ln['broken_on'] else ''}"
+              f"{'' if ln['confirmed'] else ' (tentative)'} | {z.mid - px:+.0f} from price")
     print("Zones near price (above first):")
     up_z = sorted([z for z in zones if z.mid > px], key=lambda z: z.mid)[:a.show]
     dn_z = sorted([z for z in zones if z.mid <= px], key=lambda z: -z.mid)[:a.show]

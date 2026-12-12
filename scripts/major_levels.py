@@ -442,10 +442,10 @@ def render(today, ref, d_atr, tol, imm, zones, lines) -> str:
     o += ["## 3. Trend lines (value projected for today's open)", "",
           "| Line | Today | Slope | Anchors | Touches | Status |", "|---|---|---|---|---|---|",
           *[lrow(ln) for ln in near[:14]], "",
-          "Rules: anchors are confirmed pivots (daily 3 bars / 60m 4 bars each side); wicks may touch within the "
-          "tolerance, no close may cross between the anchors. Confirmed lines need >= 3 touches. BROKEN = two "
-          "consecutive closes beyond the line. 60m lines move each hour (slope per bar): the value shown is for "
-          "the first hour."]
+          "Rules: anchors are confirmed pivots (daily 3 bars / 60m 4 bars / 15m 3 bars each side); wicks may touch "
+          "within the tolerance, no close may cross between the anchors. Confirmed lines need >= 3 touches. BROKEN = "
+          "two consecutive closes beyond the line. 60m and 15m lines move every bar (slope per bar): the value shown "
+          "is for the first bar of the day; scripts/structure.py projects them to the current time live."]
     return "\n".join(o) + "\n"
 
 
@@ -472,10 +472,14 @@ def main() -> None:
     zones = build_zones(daily, hourly, today)
     # Daily lines: 2 years, touches <= ~6 months apart, last touch within ~6 months, broken <= 20 days ago.
     # 60m lines: ~4 months, touches <= ~6 weeks apart, last touch within ~6 weeks, broken <= ~4 days ago.
+    # 15m lines: last 5 sessions, touches <= 3 sessions apart, last touch within 3 sessions, broken <= 3 hours ago.
     lines = (find_lines(daily, "D", 3, tol=tol, min_span=15, max_slope=0.3 * d_atr, lookback=500,
                         max_touch_gap=130, max_since_touch=130, max_since_break=20)
              + find_lines(hourly, "60m", 4, tol=max(8.0, 0.25 * h_atr), min_span=20, max_slope=0.3 * h_atr,
-                          lookback=600, max_touch_gap=210, max_since_touch=210, max_since_break=25))
+                          lookback=600, max_touch_gap=210, max_since_touch=210, max_since_break=25)
+             + find_lines(m15, "15m", 3, tol=max(6.0, 0.25 * float(atr(m15).iloc[-1])), min_span=8,
+                          max_slope=0.3 * float(atr(m15).iloc[-1]), lookback=125, max_touch_gap=75,
+                          max_since_touch=75, max_since_break=12))
 
     md = ROOT / "research" / "levels" / f"{today}.md"
     md.parent.mkdir(parents=True, exist_ok=True)
