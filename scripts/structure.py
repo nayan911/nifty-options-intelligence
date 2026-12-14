@@ -217,7 +217,7 @@ def events(bars, lines, zones, a):
     up_wick, lo_wick = b.h - max(b.o, b.c), min(b.o, b.c) - b.l
     ev = []
 
-    def at_level(v, name, nth=None, broken_from=None):
+    def at_level(v, name, nth=None, broken_from=None, can_break=True):
         tag = f" (touch #{nth})" if nth else ""
         if broken_from == "RES":  # old resistance now support: retest from above
             if b.l <= v + a.tol and b.c > v:
@@ -227,9 +227,9 @@ def events(bars, lines, zones, a):
             if b.h >= v - a.tol and b.c < v:
                 ev.append(f"RETEST from below of broken support {name} {v:.0f}" + (" - held (upper wick)" if up_wick > 0.4 * rng else ""))
             return
-        if b.c > v + a.brk and p.c <= v + a.brk:
+        if can_break and b.c > v + a.brk and p.c <= v + a.brk:
             ev.append(f"BREAK UP through {name}{'' if '(' in name else f' {v:.0f}'}: close {b.c:.0f}")
-        elif b.c < v - a.brk and p.c >= v - a.brk:
+        elif can_break and b.c < v - a.brk and p.c >= v - a.brk:
             ev.append(f"BREAK DOWN through {name}{'' if '(' in name else f' {v:.0f}'}: close {b.c:.0f}")
         elif b.h >= v - a.tol and b.c <= v and b.c < b.h - 0.3 * rng:
             rej = up_wick > 0.4 * rng or b.c < b.o
@@ -243,15 +243,21 @@ def events(bars, lines, zones, a):
         name = f"{'rising' if ln.slope > 0.5 else 'falling' if ln.slope < -0.5 else 'flat'} {'resistance' if ln.kind == 'RES' else 'support'} line"
         if ln.broken_at is None:
             nth = len(ln.touches) if (n - 1) in ln.touches else None
+            before = len(ev)
             at_level(v, name, nth)
+            # a resistance line only breaks UP, a support line only breaks DOWN; drop the other
+            wrong = "BREAK DOWN" if ln.kind == "RES" else "BREAK UP"
+            ev[before:] = [e for e in ev[before:] if not e.startswith(wrong)]
         elif n - 1 - ln.broken_at <= a.retest_bars:
             if ln.broken_at == n - 1:
-                at_level(v, name)  # the break itself
+                at_level(v, name)  # the break itself (direction filtered below)
             else:
                 at_level(v, name, broken_from=ln.kind)
     for z in zones:
-        v = z.hi if b.c < z.lo else z.lo if b.c > z.hi else z.mid
-        at_level(v, f"zone {z.lo:.0f}-{z.hi:.0f} ({z.label})" if z.hi - z.lo >= 1 else f"{z.lo:.0f} ({z.label})")
+        v = z.lo if b.c < z.lo else z.hi if b.c > z.hi else z.mid  # test the edge facing price
+        # a zone is only BROKEN when the previous close was on the far side of the whole zone
+        crossed = (p.c > z.hi and b.c < z.lo - a.brk) or (p.c < z.lo and b.c > z.hi + a.brk)
+        at_level(v, f"zone {z.lo:.0f}-{z.hi:.0f} ({z.label})" if z.hi - z.lo >= 1 else f"{z.lo:.0f} ({z.label})", can_break=crossed or z.hi - z.lo < 1)
     return ev
 
 
