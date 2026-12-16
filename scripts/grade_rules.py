@@ -16,6 +16,18 @@ Rules
                --pb-min..--pb-max point pullback from the trend extreme.
   open_fail    W4: gap >= --gap-min -> first 5m close that fills half the gap;
                no gap -> first 5m close back through the open against the first drive.
+  reject       setup bar at a level: a red (green) 5m bar with an upper (lower) wick of at
+               least half its range, a lower high (higher low) than the previous bar, and its
+               high (low) within --near points of a map level (PDH/PDL/PDC, the day open,
+               data/levels/<day>.json levels and MEDIUM/MAJOR zones).
+
+A+ checklist (applied to every signal above; reported in its own section):
+  1. trend     with the day: PE only when futures < VWAP and spot < day open (CE mirror)
+  2. fuel      futures OI up >= --aplus-oi on the signal bar
+  3. volume    futures 5m volume >= --aplus-vol x the same-time average of up to 10 earlier sessions
+               (needs at least 3 earlier sessions; otherwise the signal fails as "nohist")
+  4. no chase  signal bar range <= --aplus-maxbar points
+  5. limit     only the first --aplus-max A+ signals of each day (one per bar)
 
 Each signal is shown under three OI filters:
   any     no OI condition
@@ -33,6 +45,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -42,7 +55,8 @@ import duckdb
 IST = ZoneInfo("Asia/Kolkata")
 SPOT = "NSE:NIFTY50-INDEX"
 MONTH_CODE = {10: "O", 11: "N", 12: "D"}
-RULES = ("range_break", "pullback", "open_fail")
+RULES = ("range_break", "pullback", "open_fail", "reject")
+LEVELS_DIR = Path("data/levels")
 FILTERS = ("any", "fut", "fut|sc")
 
 
@@ -71,6 +85,11 @@ class Signal:
     opt_oi_chg: float | None = None
     vs_vwap: str = ""
     filters: dict = field(default_factory=dict)
+    # A+ checklist
+    rvol: float | None = None
+    bar_range: float | None = None
+    aplus: bool = False
+    aplus_fail: str = ""
     # grading
     symbol: str = ""
     src: str = ""
@@ -141,6 +160,33 @@ class Day:
                     WHERE symbol=? AND timeframe='1m' AND CAST(timestamp AS DATE) < DATE '{d}')
                 AND strftime(timestamp,'%H:%M') <= '15:29'""", [SPOT, SPOT]).fetchone()
         self.pdc = prev[0] if prev else None
+        # futures 5m volume, keyed by bar start
+        self.fut_vol = {r[0].astimezone(IST): r[1] for r in con.execute(
+            f"""SELECT time_bucket(INTERVAL 5 MINUTE, timestamp), sum(volume) FROM candles
+                WHERE symbol=? AND timeframe='1m' AND CAST(timestamp AS DATE)='{d}' GROUP BY 1""",
+            [self.fut]).fetchall()} if self.fut else {}
+        self.levels = self._levels()
+
+    def _levels(self) -> list[float]:
+        """Map levels for the reject rule: PDH/PDL/PDC, day open, and the pre-market levels file."""
+        d = self.day.isoformat()
+        lv = []
+        pd = self.con.execute(
+            f"""SELECT max(high), min(low) FROM candles WHERE symbol=? AND timeframe='1m'
+                AND CAST(timestamp AS DATE)=(SELECT max(CAST(timestamp AS DATE)) FROM candles
+                    WHERE symbol=? AND timeframe='1m' AND CAST(timestamp AS DATE) < DATE '{d}')
+                AND strftime(timestamp,'%H:%M') BETWEEN '09:15' AND '15:29'""", [SPOT, SPOT]).fetchone()
+        lv += [x for x in (pd or ()) if x] + ([self.pdc] if self.pdc else [])
+        if self.bars:
+            lv.append(self.bars[0].o)
+        f = LEVELS_DIR / f"{d}.json"
+        if f.exists():
+            m = json.loads(f.read_text())
+            lv += [x["price"] for x in m.get("immediate", [])]
+            for z in m.get("zones", []):
+                if z.get("strength") in ("MEDIUM", "MAJOR"):
+                    lv += [z["low"], z["high"]]
+        return sorted(set(round(x, 2) for x in lv))
 
     # --- context -------------------------------------------------------------------------
     def fut_oi_change(self, bar: Bar) -> float | None:
@@ -296,6 +342,67 @@ def open_fail(D: Day, a) -> list[Signal]:
     return []
 
 
+def rejects(D: Day, a) -> list[Signal]:
+    out, bars = [], D.bars
+    for i in range(1, len(bars)):
+        b, p = bars[i], bars[i - 1]
+        rng = b.h - b.l
+        if rng < 10 or not in_window(b.end, D.day):
+            continue
+        if b.c < b.o and (b.h - b.o) >= rng / 2 and b.h < p.h:
+            side, edge = "PE", b.h
+        elif b.c > b.o and (b.o - b.l) >= rng / 2 and b.l > p.l:
+            side, edge = "CE", b.l
+        else:
+            continue
+        lvl = min(D.levels, key=lambda x: abs(x - edge), default=None)
+        if lvl is None or abs(lvl - edge) > a.near:
+            continue
+        out.append(Signal("reject", D.day, b.end, side, b.c,
+                          f"{'high' if side == 'PE' else 'low'} {edge:.0f} at level {lvl:.0f}, close {b.c:.0f}"))
+    return out
+
+
+def tod_avg(history: list[dict], start: dt.datetime) -> float | None:
+    """Average futures volume of the same 5m slot over earlier sessions."""
+    k = start.strftime("%H:%M")
+    v = [h[k] for h in history if h.get(k)]
+    return sum(v) / len(v) if len(v) >= 3 else None  # fewer than 3 sessions is too noisy
+
+
+def check_aplus(D: Day, sigs: list[Signal], history: list[dict], a):
+    """Mark A+ signals: with the trend, fresh futures OI, real volume, not a chase bar; cap per day."""
+    taken = set()
+    for s in sorted(sigs, key=lambda x: x.time):
+        bar = next(b for b in D.bars if b.end == s.time)
+        avg = tod_avg(history, bar.start)
+        vol = D.fut_vol.get(bar.start)
+        s.rvol = round(vol / avg, 1) if vol and avg else None
+        s.bar_range = round(bar.h - bar.l, 1)
+        fails = []
+        v, fc = D.vwap.get(bar.start), D.fut_close.get(bar.start)
+        below = (fc < v) if v and fc else None
+        under_open = bar.c < D.bars[0].o
+        if below is None or (s.side == "PE") != below or (s.side == "PE") != under_open:
+            fails.append("trend")
+        if s.fut_oi_chg is None or s.fut_oi_chg < a.aplus_oi:
+            fails.append("oi")
+        if s.rvol is None:
+            fails.append("nohist")
+        elif s.rvol < a.aplus_vol:
+            fails.append("vol")
+        if s.bar_range > a.aplus_maxbar:
+            fails.append("chase")
+        if not fails:
+            if s.time in taken:
+                fails.append("dup")
+            elif len(taken) >= a.aplus_max:
+                fails.append("cap")
+        s.aplus, s.aplus_fail = not fails, ",".join(fails)
+        if s.aplus:
+            taken.add(s.time)
+
+
 def enrich(D: Day, s: Signal, a):
     bar = next(b for b in D.bars if b.end == s.time)
     s.fut_oi_chg = D.fut_oi_change(bar)
@@ -338,6 +445,35 @@ def report(sigs: list[Signal], rules):
                 print(f"  {f + vw:10} {len(g):>6} {w:>4} {l:>4} {len(g) - w - l:>5} {net:>+8.1f} {pct:>5}")
 
 
+def report_aplus(sigs: list[Signal], a):
+    rs = sorted((s for s in sigs if s.aplus), key=lambda s: s.time)
+    print(f"\n## A+ checklist  ({len(rs)} of {len(sigs)} signals pass: trend, fut OI >= {a.aplus_oi / 1000:g}k, "
+          f"vol >= {a.aplus_vol:g}x same-time avg, bar <= {a.aplus_maxbar:g} pts, max {a.aplus_max}/day)\n")
+    print(f"{'date':6} {'time':5} {'rule':11} {'opt':8} {'entry':>7} {'result':10} {'pnl':>6} {'best':>6} "
+          f"{'worst':>6} {'min':>4} {'futOI':>6} {'rvol':>5} {'bar':>4}  note")
+    for s in rs:
+        e = f"{s.entry:.2f}" if s.entry else "-"
+        p = f"{s.pnl:+.1f}" if s.pnl is not None else "-"
+        print(f"{s.day:%d %b} {hm(s.time)} {s.rule:11} {s.symbol:8} {e:>7} {s.result:10} {p:>6} "
+              f"{s.best if s.best is not None else '-':>6} {s.worst if s.worst is not None else '-':>6} "
+              f"{s.mins if s.mins is not None else '-':>4} {fmt_k(s.fut_oi_chg):>6} {s.rvol or '-':>5} "
+              f"{s.bar_range:>4.0f}  {s.note}")
+    g = [s for s in rs if s.pnl is not None]
+    w = sum(s.result == "TARGET" for s in g)
+    l = sum(s.result == "STOP" for s in g)
+    pct = f"{100 * w / (w + l):.0f}" if w + l else "-"
+    days = len({s.day for s in sigs})
+    print(f"\n  A+ trades {len(g)} over {days} sessions: {w} win / {l} loss / {len(g) - w - l} other, "
+          f"net {sum(s.pnl for s in g):+.1f} pts, win% {pct}")
+    rest = [s for s in sigs if not s.aplus and s.pnl is not None]
+    print(f"  all other signals {len(rest)}: net {sum(s.pnl for s in rest):+.1f} pts")
+    why = {}
+    for s in sigs:
+        for f in filter(None, s.aplus_fail.split(",")):
+            why[f] = why.get(f, 0) + 1
+    print("  failed checks (a signal can fail several): " + ", ".join(f"{k} {v}" for k, v in sorted(why.items())))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", default="data/market.duckdb")
@@ -353,6 +489,11 @@ def main():
     ap.add_argument("--pb-max", type=float, default=50)
     ap.add_argument("--gap-min", type=float, default=40)
     ap.add_argument("--sc-min", type=float, default=1_000_000, help="near-ATM option OI drop that counts as covering")
+    ap.add_argument("--near", type=float, default=15, help="reject rule: max points from the wick to a map level")
+    ap.add_argument("--aplus-oi", type=float, default=10_000, help="A+: min futures OI rise on the signal bar")
+    ap.add_argument("--aplus-vol", type=float, default=1.0, help="A+: min futures volume vs same-time average")
+    ap.add_argument("--aplus-maxbar", type=float, default=40, help="A+: max signal bar range (no chasing)")
+    ap.add_argument("--aplus-max", type=int, default=3, help="A+: max signals per day")
     ap.add_argument("--csv", help="also write all graded signals to this CSV")
     a = ap.parse_args()
     rules = [r for r in a.rules.split(",") if r]
@@ -369,7 +510,7 @@ def main():
     days = [d for d in days if (not a.start or d >= a.start) and (not a.end or d <= a.end)]
     print(f"# Rule grades: {days[0]} .. {days[-1]} ({len(days)} sessions) | ATM option, next weekly expiry, "
           f"buy ask -> +{a.target:g}/-{a.stop:g} on bid, exit 15:15 | gross")
-    sigs = []
+    sigs, history = [], []
     for d in days:
         D = Day(con, d)
         if len(D.bars) < 20:
@@ -377,22 +518,28 @@ def main():
         brk = range_breaks(D, a)
         day_sigs = (brk if "range_break" in rules else []) + \
                    (pullbacks(D, a, brk) if "pullback" in rules else []) + \
-                   (open_fail(D, a) if "open_fail" in rules else [])
+                   (open_fail(D, a) if "open_fail" in rules else []) + \
+                   (rejects(D, a) if "reject" in rules else [])
         for s in day_sigs:
             enrich(D, s, a)
             D.grade(s, a.target, a.stop)
+        check_aplus(D, day_sigs, history[-10:], a)
+        history.append({k.strftime("%H:%M"): v for k, v in D.fut_vol.items()})
         sigs += day_sigs
     report(sigs, rules)
+    report_aplus(sigs, a)
     if a.csv:
         Path(a.csv).parent.mkdir(parents=True, exist_ok=True)
         with open(a.csv, "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["rule", "date", "time", "side", "spot", "option", "src", "entry", "result", "pnl", "best",
-                        "worst", "mins", "fut_oi_chg", "opt_oi_chg", "vs_vwap", "fut_ok", "fut_or_sc_ok", "note"])
+                        "worst", "mins", "fut_oi_chg", "opt_oi_chg", "vs_vwap", "fut_ok", "fut_or_sc_ok",
+                        "rvol", "bar_range", "aplus", "aplus_fail", "note"])
             for s in sigs:
                 w.writerow([s.rule, s.day, hm(s.time), s.side, s.spot, s.symbol, s.src, s.entry, s.result, s.pnl,
                             s.best, s.worst, s.mins, s.fut_oi_chg, s.opt_oi_chg, s.vs_vwap,
-                            s.filters.get("fut"), s.filters.get("fut|sc"), s.note])
+                            s.filters.get("fut"), s.filters.get("fut|sc"), s.rvol, s.bar_range, s.aplus,
+                            s.aplus_fail, s.note])
         print(f"\nwrote {a.csv}")
 
 
