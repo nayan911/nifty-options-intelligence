@@ -20,11 +20,14 @@ Rules
                least half its range, a lower high (higher low) than the previous bar, and its
                high (low) within --near points of a map level (PDH/PDL/PDC, the day open,
                data/levels/<day>.json levels and MEDIUM/MAJOR zones).
+  tline        rejection candle at one of the user's own trendlines (research/levels/my_lines.json,
+               see scripts/my_lines.py); only lines whose 2nd anchor closed before the signal bar.
 
 A+ checklist (applied to every signal above; reported in its own section):
   1. trend     with the day: PE only when futures < VWAP and spot < day open (CE mirror)
-  2. fuel      futures OI up >= --aplus-oi on the signal bar
+  2. fuel      futures OI up >= --aplus-oi on the signal bar          (not for tline)
   3. volume    futures 5m volume >= --aplus-vol x the same-time average of up to 10 earlier sessions
+               (not for tline: a quiet pullback into a respected line is the normal shape)
                (needs at least 3 earlier sessions; otherwise the signal fails as "nohist")
   4. no chase  signal bar range <= --aplus-maxbar points
   5. limit     only the first --aplus-max A+ signals of each day (one per bar)
@@ -50,12 +53,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import sys
+
 import duckdb
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import my_lines  # noqa: E402
 
 IST = ZoneInfo("Asia/Kolkata")
 SPOT = "NSE:NIFTY50-INDEX"
 MONTH_CODE = {10: "O", 11: "N", 12: "D"}
-RULES = ("range_break", "pullback", "open_fail", "reject")
+RULES = ("range_break", "pullback", "open_fail", "reject", "tline")
 LEVELS_DIR = Path("data/levels")
 FILTERS = ("any", "fut", "fut|sc")
 
@@ -363,6 +371,23 @@ def rejects(D: Day, a) -> list[Signal]:
     return out
 
 
+def tlines(D: Day, clock, lines) -> list[Signal]:
+    out = []
+    for b in D.bars:
+        if not in_window(b.end, D.day):
+            continue
+        seen = set()
+        for ln in lines:
+            if not my_lines.known_at(ln, b.start):
+                continue
+            r = my_lines.rejection(ln, b.start, b.o, b.h, b.l, b.c, clock)
+            if r and r[0] not in seen:
+                seen.add(r[0])
+                out.append(Signal("tline", D.day, b.end, r[0], b.c,
+                                  f"{ln['id']} ({ln.get('name', '')}) at {r[1]:.0f}, H/L {b.h:.0f}/{b.l:.0f}, close {b.c:.0f}"))
+    return out
+
+
 def tod_avg(history: list[dict], start: dt.datetime) -> float | None:
     """Average futures volume of the same 5m slot over earlier sessions."""
     k = start.strftime("%H:%M")
@@ -385,12 +410,13 @@ def check_aplus(D: Day, sigs: list[Signal], history: list[dict], a):
         under_open = bar.c < D.bars[0].o
         if below is None or (s.side == "PE") != below or (s.side == "PE") != under_open:
             fails.append("trend")
-        if s.fut_oi_chg is None or s.fut_oi_chg < a.aplus_oi:
-            fails.append("oi")
-        if s.rvol is None:
-            fails.append("nohist")
-        elif s.rvol < a.aplus_vol:
-            fails.append("vol")
+        if s.rule != "tline":  # trendline rejections need the line + trend, not fuel
+            if s.fut_oi_chg is None or s.fut_oi_chg < a.aplus_oi:
+                fails.append("oi")
+            if s.rvol is None:
+                fails.append("nohist")
+            elif s.rvol < a.aplus_vol:
+                fails.append("vol")
         if s.bar_range > a.aplus_maxbar:
             fails.append("chase")
         if not fails:
@@ -511,6 +537,7 @@ def main():
     print(f"# Rule grades: {days[0]} .. {days[-1]} ({len(days)} sessions) | ATM option, next weekly expiry, "
           f"buy ask -> +{a.target:g}/-{a.stop:g} on bid, exit 15:15 | gross")
     sigs, history = [], []
+    clock, lines = my_lines.Clock(con), my_lines.load()
     for d in days:
         D = Day(con, d)
         if len(D.bars) < 20:
@@ -519,7 +546,8 @@ def main():
         day_sigs = (brk if "range_break" in rules else []) + \
                    (pullbacks(D, a, brk) if "pullback" in rules else []) + \
                    (open_fail(D, a) if "open_fail" in rules else []) + \
-                   (rejects(D, a) if "reject" in rules else [])
+                   (rejects(D, a) if "reject" in rules else []) + \
+                   (tlines(D, clock, lines) if "tline" in rules else [])
         for s in day_sigs:
             enrich(D, s, a)
             D.grade(s, a.target, a.stop)

@@ -15,6 +15,9 @@ Usage:
 import duckdb, datetime as dt, sys, json, os
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import my_lines  # noqa: E402  (the user's FYERS trendlines)
+
 REPO = Path(__file__).resolve().parent.parent
 SNAP = os.environ.get('LC_DB', str(REPO / 'data/market.duckdb'))
 HERE = Path(SNAP).parent
@@ -149,6 +152,29 @@ if closed:
     day_hi = max((sp[x][2] for x in prior), default=h)
     day_lo = min((sp[x][3] for x in prior), default=l)
     in_win = '09:30' <= end <= '14:30'
+    # the user's own trendlines
+    clock = my_lines.Clock(c)
+    bstart = dt.datetime.strptime(f"{day} {k}", '%Y-%m-%d %H:%M').replace(tzinfo=my_lines.IST)
+    nxt = bstart + dt.timedelta(minutes=5)
+    ulines = [ln for ln in my_lines.load() if my_lines.known_at(ln, bstart)]
+    tl = {}
+    if ulines:
+        print(f"\nYOUR LINES (value now {end} | slope pts/5m | last candle {k})")
+        for ln in ulines:
+            v, vb = my_lines.value(ln, nxt, clock), my_lines.value(ln, bstart + dt.timedelta(minutes=2, seconds=30), clock)
+            if v is None:
+                continue
+            r = my_lines.rejection(ln, bstart, o, h, l, cl, clock)
+            ev = ''
+            if r:
+                ev = f"REJECTION ({'resistance' if r[0] == 'PE' else 'support'}) -> {r[0]}"
+                tl.setdefault(r[0], (ln, r[1]))
+            elif vb is not None and ((o > vb > cl) or (o < vb < cl)):
+                ev = f"BREAK {'DOWN' if cl < vb else 'UP'}"
+            elif vb is not None and min(abs(h - vb), abs(l - vb)) <= my_lines.TOL:
+                ev = 'TOUCH'
+            print(f"  {ln['id']:7} {v:8.0f} | {my_lines.slope(ln, clock):+5.1f} | price {'above' if cl > v else 'below'} by {abs(cl - v):.0f}"
+                  f"{' | ' + ev if ev else ''}  ({ln.get('name', '')})")
     print(f"\nA+ CHECK (candle {k}, closed {end}) | fut {fc:.0f} vs VWAP {vw:.0f} | spot {cl:.0f} vs open {day_open:.0f} | "
           f"fut OI {('%+.0fk' % (ch/1e3)) if ch is not None else '-'} | RVOL {('%.1fx' % rv) if rv else '-'} | bar {rng:.0f} pts"
           if fc and vw and day_open else f"\nA+ CHECK (candle {k}): missing VWAP/open data")
@@ -177,6 +203,12 @@ if closed:
         if not near:
             fails.append('no map level at the bar')
         loc = f" @ {min(near)[2]} {min(near)[1]:.0f}" if near else ''
+        # trendline rejection A+: your line + trend + window + no chase; OI/volume not required
+        base = [f for f in fails if f in ('outside 09:30-14:30', 'against trend') or f.startswith('bar ')]
+        if sd_ in tl and not base:
+            ln, v = tl[sd_]
+            print(f"  {sd_}: YES - A+ (your trendline {ln['id']} rejection at {v:.0f}; OI/volume not needed)")
+            continue
         print(f"  {sd_}: {'YES - A+' if not fails else 'no'}{loc}" + ('' if not fails else ' | ' + '; '.join(fails)))
     traps = []
     if rng > AP_BAR:
