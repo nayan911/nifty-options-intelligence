@@ -33,6 +33,7 @@ result, and the results of the blocked setups inside the range.
 | 15 Dec | 25922–26001 (0.3–0.7x) | ~13:30 | 14:10 down (0.4x, fut OI −2k); false break up 13:10–13:15 to 25999 | 14:15 25950PE 172.55 → 15:15 exit +12.45 (blocked: fut OI falling, room 18/40) | 4W / 4L (12:45, 13:00 CE, 13:20, 13:35 PE W; 12:35 PE, 13:10, 13:55, 14:20 CE L) |
 | 16 Dec | 25765–25821 (0.1–0.5x) | ~11:15 (box since 10:20; 10:20/10:45 CE and 10:55 PE whipsawed) | 11:35 down (0.5x, fut OI +6k); snapped back at 11:40, then followed through from 11:45 | 11:40 25750PE 160.4 → TARGET 12:10 (blocked: room 40 to 25718 zone, A and B) | 2W / 3L (10:55, 11:35 PE W; 10:20, 10:45, 11:25 CE L) |
 | 16 Dec | 25663–25746 (0.1–0.6x) | ~13:00 | no break by 14:30 (14:10 low 25653, closed back above) | none | 1W / 2L / 1 flat (14:00 PE W; 12:50 PE, 13:55 CE L; 12:25 CE −8.7) |
+| 17 Dec | 25547–25590 (0.2–0.5x) | ~11:15 (box since 11:00) | 11:50 up (0.8x, fut OI +3k); ran to 25665 by 12:55 | not taken (no fuel); graded 11:50 25600CE 167.5 → TARGET | 1W / 2L (11:45 CE W; 11:15, 11:25 PE L) |
 
 ## W2: Room rule, current version vs "skip broken levels"
 
@@ -93,6 +94,8 @@ result, and the results of the blocked setups inside the range.
 | 16 Dec | 14:00 | PE | 25700PE 165.95 (wedge break, 0.1x, fut OI flat) | yes (28) | **no** (125) | TARGET 14:17 → **B right** |
 
 Notes, 16 Dec: real A/B splits went 4–4 (B right 09:50, 10:55, 11:35, 14:00; A right 10:20, 10:45, 12:35, 12:50).
+
+Notes, 17 Dec: A+-only mode (max 2 trades). Blocked setups were not logged, so no A/B rows.
 Two setups blocked by both versions (11:40, 12:10) hit target on a strong trend day. Still no clear edge for B.
 
 ## W3: Volume spike near a day extreme is a reversal warning
@@ -116,6 +119,8 @@ high or low, after a move of ≥150 points.
 | 14 Dec | 12:05 | day low 25820, one candle after the 12:00 range break | 3.7x (fut OI −21k: long unwinding; 68% at bid) | ~226 pts off the 26046 high | 12:05 floor-break 25850PE 100.95 → TARGET 12:12 | CE reversal never triggered (no close back above 25843) |
 | 15 Dec | 13:15 | afternoon high 25999 at the 26000 call wall | 2.1x (below 2.5x; fut OI −32k: futures short covering) | ~180 pts off the 25815 low (but after a 48-pt pullback) | 13:10 25900CE 266.9 → STOP 14:13 | 13:20 W5 26000PE 170.0 → TARGET 13:47 (flag would have been **right**, but under threshold) |
 | 16 Dec | — | no bar ≥2.5x all day; max 1.8x at 09:45 (day low 25696, ~185 pts off the open) | 1.8x | ~185 pts | continuation PE from there → STOP (09:45 PE) | 09:50 CE zone-reject → TARGET 10:02 (a flag would have been **right**, but under threshold) |
+| 17 Dec | 09:30 | day low 25481 (broke 25500) | 2.3x (fut OI +37k) | ~105 pts off the open | 09:30 breakdown not taken (75-pt chase bar) | 09:35 reclaimed 25542 (bear trap) → flag would have been **right** |
+| 17 Dec | 11:55 | day high 25627 | 2.5x (fut OI −10k, short covering) | ~157 pts off the 09:35 low | went on to 25656 (12:05), 25669 by 14:00, closed 25663 | 12:10 pullback only to 25629 → flag **wrong** |
 
 Notes, 11 Dec:
 - The 12:35 (2.4x) and 12:45 (2.1x) bars came with falling futures OI (short covering). Both were under the threshold.
@@ -139,6 +144,7 @@ Notes, 11 Dec:
 | 14 Dec | 25989 (gap +47 up) | high 26046 (09:15), rejected at 25975–26009 MAJOR zone + 26000 call wall | failed: gap filled in the first 5m (09:15 close 25927) | 09:30 open-fail PE (25950PE) | not graded: server started 10:06, no option quotes before 10:07 |
 | 15 Dec | 26017 (gap +131 up) | high 26050 (09:20) | failed: below 25950 by 09:25, 25822 by 09:50 (−228) | 09:30 open-fail PE (25950PE) | not graded: server started 10:24 |
 | 16 Dec | ~25873 (gap −67 down; 09:15 1m bar dropped at restart) | high 25880 (09:15), low 25696 (09:45) | **held**: no reclaim of the open; extended to 25696 by 09:45 | 09:40 PE 25800PE 200.4 (blocked by room) | STOP 10:03 (day closed 25651, low 25638) |
+| 17 Dec | 25586 (gap −65 down) | high 25586 (09:15), low 25503 (09:20), 25470 (09:35) | **held** to 09:45: stayed under the open; 09:30 break of 25500 snapped back at 09:35 | none (09:30 PE was a 75-pt chase bar) | open reclaimed 10:40; day low 25456, high 25680, close 25663 (opening move fully reversed) |
 
 ## W5: 3rd touch of a trendline, and S/R zone reactions
 
@@ -182,6 +188,14 @@ comes first; never aim for the far line.
 | 16 Dec | 12:05 | falling resistance 25770 (#5) | rejection 0.6x, fut OI +7k | 25750PE 168.0 | TARGET 12:12 |
 | 16 Dec | 12:25 | falling support 25685 (#4) | hammer 1.5x, fut OI +10k; flow AGAINST (calls +20L) | 25700CE 192.7 | 15:15 exit −8.7 |
 | 16 Dec | 13:55 | rising 5m support 25697 (#3) | red doji 0.3x | 25700CE 200.0 | STOP 14:09 |
+| 17 Dec | 11:00 | L8/L7 band from below (break-retest of 16 Dec support) | red rejection 1.8x, fut OI −2k; trend mixed (fut > VWAP) | 25600PE 152.0 | STOP |
+| 17 Dec | 11:05 | L7 extension at 25595 (line ended 16 Dec on the user's chart) | upper-wick rejection, fut OI −12k | 25550PE 130.35 | STOP |
+| 17 Dec | 12:00 | L8 hold from above (candle opened on the line) | green 2.5x, fut OI −10k; trend up | 25600CE 184.25 (live: overruled, "no real pullback / no room") | TARGET → overrule **wrong** |
+| 17 Dec | 12:10 | H25640 hold (opened 2 pts above) | green 1.5x, fut OI −10k; 10 pts to 25663 | 25650CE 178.9 (live: overruled) | STOP → overrule **right** |
+| 17 Dec | 12:20 | H25640 from below | red, 0.6x; **counter-trend** (fut > VWAP) | 25650PE 145.0 | TARGET |
+| 17 Dec | 12:35 | H25640 from below | shooting star 0.4x; counter-trend | 25650PE 148.1 | TARGET |
+| 17 Dec | 12:50 | H25640 hold (opened on the line) | green 0.2x, fut OI flat | 25650CE 168.3 (live: overruled) | STOP → overrule **right** |
+| 17 Dec | 13:10 | L8 hold from above (opened 27 pts above, wick to 7 pts) | hammer 1.3x, fut OI flat; trend up | **TAKEN** 25600CE 171.15 | TARGET 13:45 (+20) |
 
 Notes, 14 Dec (W5: 4W / 4L / 1 flat): every fade **with** the option-writer flow (heavy call writing) won;
 fades against short covering (12:35) and support bounces against call writing (11:35, 13:45) lost.
@@ -193,6 +207,11 @@ so the 14 Dec refinement is not supported. Running total 11–15 Dec: 8W / 5L / 
 Notes, 16 Dec (W5: 2W / 3L / 1 flat): on a trend-down day both fades **with** the trend (PE at resistance) won,
 and all four counter-trend CE bounces off support lost or went flat. Running total 11–16 Dec: 10W / 8L / 2 flat.
 Candidate refinement: fade only in the direction of the day's trend (price vs VWAP / open).
+
+Notes, 17 Dec (W5: 4W / 4L): the one real pullback to a user line with the trend (13:10 L8 hold) won.
+Of the three "line hold" CEs where the candle opened on the line, two lost (12:10, 12:50) and one won (12:00), so
+the "minimum pullback distance" idea is only 2–1 so far. Unlike 16 Dec, counter-trend PE fades at H25640 (12:20, 12:35) won:
+the 16 Dec "with the trend only" refinement is not supported today. Running total 11–17 Dec: 14W / 12L / 2 flat.
 
 ## Also check
 

@@ -1,11 +1,11 @@
 {
-  "_about": "Trendlines and levels the user drew on the FYERS NIFTY 50 5m chart. Sloped lines are defined by two anchors (5m bar start time IST, spot price) and projected in 5m session bars (09:15-15:30, 75 per day). Horizontal lines use 'price'. Set active=false to retire a line. Used by scripts/live_check.py and the tline rule in scripts/grade_rules.py.",
+  "_about": "Trendlines and levels the user drew on the FYERS NIFTY 50 5m chart. Sloped lines are defined by two anchors (5m bar start time IST, spot price) and projected in 5m session bars (09:15-15:30, 75 per day). Horizontal lines use 'price'. Retire a line with until=<last session> (keeps its history for grading); active=false drops it everywhere. Used by scripts/live_check.py and the tline rule in scripts/grade_rules.py.",
   "lines": [
     {"id": "H26050", "name": "ceiling (14/15 Dec highs)", "price": 26050, "active": true, "drawn": "2026-12-16"},
     {"id": "H25900", "name": "mid level 11-15 Dec", "price": 25900, "active": true, "drawn": "2026-12-16"},
     {"id": "H25640", "name": "floor (11 Dec swing-low area)", "price": 25640, "active": true, "drawn": "2026-12-16"},
     {"id": "L5", "name": "rising support 14 Dec low -> 15 Dec low", "a": ["2026-12-14 12:15", 25798.1], "b": ["2026-12-15 09:55", 25815.25], "active": true, "drawn": "2026-12-16"},
-    {"id": "L7", "name": "16 Dec falling resistance", "a": ["2026-12-16 09:15", 25880.4], "b": ["2026-12-16 13:15", 25738.15], "active": true, "drawn": "2026-12-16"},
+    {"id": "L7", "name": "16 Dec falling resistance", "a": ["2026-12-16 09:15", 25880.4], "b": ["2026-12-16 13:15", 25738.15], "active": true, "drawn": "2026-12-16", "until": "2026-12-16", "retired": "2026-12-18 (user: line ends at the 16 Dec close)"},
     {"id": "L8", "name": "16 Dec falling support", "a": ["2026-12-16 09:45", 25695.75], "b": ["2026-12-16 12:35", 25662.85], "active": true, "drawn": "2026-12-16"}
   ]
 }

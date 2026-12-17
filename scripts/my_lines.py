@@ -4,9 +4,10 @@ A sloped line is two anchors (5m bar start IST, spot price). It is projected in 
 (09:15-15:30, 75 per trading day), so overnight gaps and weekends don't bend it.
 
 Trendline rejection setup (the "tline" A+ type):
-  PE: close below the line, the bar's high within TOL points of it (or through it), and a red
+  PE: opens and closes below the line, the bar's high within TOL points of it (or through it), and a red
       candle or an upper wick of at least half the range. Mirror for CE.
   The line must already exist: the signal bar starts after the line's second anchor.
+  Retire a line with "until": "<last session>" (keeps its history); "active": false drops it everywhere.
 """
 from __future__ import annotations
 
@@ -71,7 +72,10 @@ def slope(line: dict, clock: Clock) -> float:
 
 
 def known_at(line: dict, bar_start: dt.datetime) -> bool:
-    """No look-ahead: a sloped line exists only after its second anchor bar has closed."""
+    """No look-ahead: a sloped line exists only after its second anchor bar has closed.
+    A retired line ("until": last session it applies) still counts on its old days, so grading keeps its history."""
+    if "until" in line and bar_start.astimezone(IST).date() > dt.date.fromisoformat(line["until"]):
+        return False
     if "price" in line:  # a horizontal drawn after the close counts from the next session
         return bar_start.astimezone(IST).date() > dt.date.fromisoformat(line["drawn"]) if "drawn" in line else True
     return _t(line["b"][0]) + dt.timedelta(minutes=5) <= bar_start
@@ -84,8 +88,10 @@ def rejection(line: dict, bar_start: dt.datetime, o: float, h: float, l: float, 
     if v is None:
         return None
     rng = max(h - l, 0.01)
-    if c < v and h >= v - tol and (c < o or (h - max(o, c)) >= rng / 2):
+    # The bar must open on the side it closes: a candle that opens on one side and closes on the
+    # other crossed the line (a BREAK, which needs fuel like any breakout), not a rejection.
+    if o <= v and c < v and h >= v - tol and (c < o or (h - max(o, c)) >= rng / 2):
         return "PE", v
-    if c > v and l <= v + tol and (c > o or (min(o, c) - l) >= rng / 2):
+    if o >= v and c > v and l <= v + tol and (c > o or (min(o, c) - l) >= rng / 2):
         return "CE", v
     return None
