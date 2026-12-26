@@ -92,8 +92,10 @@ side = {r[0]: r[1:] for r in c.execute(f"""SELECT strftime(time_bucket(INTERVAL 
     sum(CASE WHEN ltp>=ask THEN d ELSE 0 END), sum(CASE WHEN ltp<=bid THEN d ELSE 0 END), sum(d)
     FROM (SELECT local_timestamp, ltp, bid, ask, volume - lag(volume) OVER (ORDER BY local_timestamp) d FROM ticks
           WHERE symbol=? AND CAST(local_timestamp AS DATE)='{day}') WHERE d>0 GROUP BY 1""", [FUT]).fetchall()}
-# day open from the first spot tick at/after 09:15 (the 09:15 1m bar can be dropped at a restart)
-op = c.execute(f"""SELECT ltp FROM ticks WHERE symbol='NSE:NIFTY50-INDEX' AND CAST(local_timestamp AS DATE)='{day}'
+# day open: the 09:15 1m bar (true open), else the first spot tick at/after 09:15 (the 09:15 bar can be
+# dropped when the server starts mid-minute, and that first tick can be well off the open)
+op = c.execute(f"""SELECT open FROM candles WHERE symbol='NSE:NIFTY50-INDEX' AND timeframe='1m'
+    AND CAST(timestamp AS DATE)='{day}' AND strftime(timestamp,'%H:%M')='09:15'""").fetchone() or c.execute(f"""SELECT ltp FROM ticks WHERE symbol='NSE:NIFTY50-INDEX' AND CAST(local_timestamp AS DATE)='{day}'
     AND strftime(local_timestamp,'%H:%M:%S') >= '09:15:00' AND ltp > 0 ORDER BY local_timestamp LIMIT 1""").fetchone()
 day_open = op[0] if op else (sp[min(sp)][1] if sp else None)
 
