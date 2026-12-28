@@ -67,13 +67,24 @@ def tod_profile():
     return prof
 
 
+def prev_close():
+    """Official close of the previous session: the daily bar, else that day's last 1m bar.
+    The final print can land after 15:29 (24 Dec: 25263.65 at 15:29, 25280.40 official)."""
+    r = c.execute(f"""WITH p AS (SELECT max(CAST(timestamp AS DATE)) d FROM candles WHERE symbol='NSE:NIFTY50-INDEX'
+            AND timeframe='1m' AND CAST(timestamp AS DATE) < DATE '{day}')
+        SELECT close FROM candles, p WHERE symbol='NSE:NIFTY50-INDEX' AND timeframe IN ('D','1m')
+        AND CAST(timestamp AS DATE)=p.d ORDER BY (timeframe='D') DESC, timestamp DESC LIMIT 1""").fetchone()
+    return r[0] if r else None
+
+
 def map_levels():
     lv = []
     pd = c.execute(f"""SELECT max(high), min(low), last(close ORDER BY timestamp) FROM candles WHERE symbol='NSE:NIFTY50-INDEX'
         AND timeframe='1m' AND CAST(timestamp AS DATE)=(SELECT max(CAST(timestamp AS DATE)) FROM candles
         WHERE symbol='NSE:NIFTY50-INDEX' AND timeframe='1m' AND CAST(timestamp AS DATE) < DATE '{day}')
         AND strftime(timestamp,'%H:%M') BETWEEN '09:15' AND '15:29'""").fetchone()
-    lv += [(x, n) for x, n in zip(pd or (), ("PDH", "PDL", "PDC")) if x]
+    pd = (*pd[:2], prev_close() or pd[2]) if pd else ()
+    lv += [(x, n) for x, n in zip(pd, ("PDH", "PDL", "PDC")) if x]
     f = REPO / 'data/levels' / f'{day}.json'
     if f.exists():
         m = json.loads(f.read_text())

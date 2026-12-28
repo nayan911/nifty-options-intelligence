@@ -35,6 +35,8 @@ result, and the results of the blocked setups inside the range.
 | 16 Dec | 25663–25746 (0.1–0.6x) | ~13:00 | no break by 14:30 (14:10 low 25653, closed back above) | none | 1W / 2L / 1 flat (14:00 PE W; 12:50 PE, 13:55 CE L; 12:25 CE −8.7) |
 | 17 Dec | 25547–25590 (0.2–0.5x) | ~11:15 (box since 11:00) | 11:50 up (0.8x, fut OI +3k); ran to 25665 by 12:55 | not taken (no fuel); graded 11:50 25600CE 167.5 → TARGET | 1W / 2L (11:45 CE W; 11:15, 11:25 PE L) |
 | 18 Dec | 25704–25775 (0.1–0.5x lunch) | ~12:30 (box since 11:50, after the 11:45 climax drop) | 14:20 up (2.2x, fut OI +1k; 14:30 2.8x with fut OI −17k: short covering) | graded 14:25 25800CE 119.45 → 15:15 exit +7.9 (no fuel); day closed at the high 25809 | 0W / 2L (12:00 PE reject, 12:15 PE pullback) |
+| 28 Dec | 25341–25374 | not marked live (box 10:50–11:35) | 11:40 down (3.3x; retest failed at 25343); ran to 25233 by 12:10 | not taken (trend rule: spot above the open, day already stopped); graded 11:45 25350PE 70.15 → TARGET 12:05 | 0W / 1L (10:55 CE L) |
+| 28 Dec | 25267–25316 | ~12:50 (12:30 PE and 12:45 CE opposite ways) | 13:05 up (1.8x, combined Dec+Jan fut OI +21k): **false break**, back inside at 13:10 | 13:10 25350CE 78.1 → STOP 13:23; real break came at 14:40, after the entry window | 1W / 2L (12:45 CE W; 12:30, 12:50 PE L) |
 
 ## W2: Room rule, current version vs "skip broken levels"
 
@@ -101,6 +103,9 @@ Two setups blocked by both versions (11:40, 12:10) hit target on a strong trend 
 
 Notes, 18 Dec: A+-only mode, no trades. No A/B rows logged.
 
+Notes, 28 Dec: A+-only mode, no A/B rows. Room was tiny on three log-only CEs: 11:50 (5 pts, STOP), 12:45 (9 pts, TARGET),
+13:30 (4 pts, TARGET). A room check would have blocked two winners and one loser.
+
 ## W3: Volume spike near a day extreme is a reversal warning
 
 **Idea:** a big volume bar after a long move tends to come at the end of the move, not the start
@@ -128,10 +133,16 @@ high or low, after a move of ≥150 points.
 | 18 Dec | 11:05 | day high 25769 | 5.0x (fut OI +22k) | ~226 pts off the low | 11:05 checklist-A+ CE (25750CE 145.25 @ 11:10, not taken) → STOP 11:52 | went 16 pts higher first (25785 at 11:45), then −75 by 11:55 → flag **right**, but early |
 | 18 Dec | 11:45 | day high 25785 | 3.1x (fut OI −17k: short covering) | ~242 pts off the low | next bar −64 to 25709 | flag **right** (fast 75-pt drop) |
 | 18 Dec | 14:30 | new day high 25795 | 2.8x (fut OI −17k: short covering) | ~250 pts off the morning low, after the midday range | held; 25808 at 15:10, closed 25809 at the high | flag **wrong** |
+| 28 Dec | 10:20 | day high 25317 | 3.7x | ~153 pts off the 25164 low | 25300CE 112.0 → TARGET 10:44 (flag **wrong**) | 25300PE 62.65 → STOP |
+| 28 Dec | 10:35 | day high 25328 | 3.4x | ~164 pts | 25300CE 118.55 → TARGET 10:51 | 25300PE 55.6 → TARGET, but only at 12:12 |
+| 28 Dec | 10:40–11:30 (7 bars: 10:40, 10:50, 11:00, 11:15, 11:20, 11:25, 11:30) | day highs 25335 → 25374 | 2.5–5.2x | ~171–210 pts | 25350CE bought at each close → all STOP (11:39–11:57) | 25350PE bought at each close → all TARGET (11:58–12:05), none stopped first; flag **right**, but 30–80 min early |
 
 Notes, 11 Dec:
 - The 12:35 (2.4x) and 12:45 (2.1x) bars came with falling futures OI (short covering). Both were under the threshold.
 - Refinement to test: count a spike only after an extended trend, not on the first bars out of a range.
+
+Notes, 28 Dec: the seven bars from 10:40 are one event (a top built over 50 minutes), not seven independent wins.
+A cluster of climax bars at the high, without progress, looks more useful than a single one. The first two flags were too early.
 
 ## W4: What the opening move did by 09:45
 
@@ -153,6 +164,7 @@ Notes, 11 Dec:
 | 16 Dec | ~25873 (gap −67 down; 09:15 1m bar dropped at restart) | high 25880 (09:15), low 25696 (09:45) | **held**: no reclaim of the open; extended to 25696 by 09:45 | 09:40 PE 25800PE 200.4 (blocked by room) | STOP 10:03 (day closed 25651, low 25638) |
 | 17 Dec | 25586 (gap −65 down) | high 25586 (09:15), low 25503 (09:20), 25470 (09:35) | **held** to 09:45: stayed under the open; 09:30 break of 25500 snapped back at 09:35 | none (09:30 PE was a 75-pt chase bar) | open reclaimed 10:40; day low 25456, high 25680, close 25663 (opening move fully reversed) |
 | 18 Dec | 25710 (gap +47 up; 09:15 1m bar dropped at start, patched) | low 25564 in the first 5m (−146, gap filled), 25543 (09:35) | **held** to 09:45: stayed under the open and PDC 25663; 09:45 bar lifted to 25621 | 09:30 open-fail 25600PE 142.0 → STOP; 09:30 L8 spring 25600CE 145.8 → TARGET (missed: feed outage 09:34–10:10) | open reclaimed 10:45; day high 25819 at 15:25, close 25809 (opening move fully reversed, second day running) |
+| 28 Dec | 25280 (flat vs the official close 25280.40) | low 25184 in the first 5m, 25170 (09:30 candle) | **held** to 09:45: stayed under the open (09:45 price ~25217) | 09:55 reject 25200PE 64.35 | STOP; open reclaimed by the 10:15 candle (+92, short covering); day high 25374, close 25351 (opening move fully reversed, third live session running) |
 
 ## W5: 3rd touch of a trendline, and S/R zone reactions
 
@@ -210,6 +222,9 @@ comes first; never aim for the far line.
 | 18 Dec | 10:20 | H25640 hold from above | green, fut OI flat; fut > VWAP but spot below the open 25710 | 25650CE 142.45 (live 10:15: NO, trend fail on the open) | TARGET |
 | 18 Dec | 10:25 | H25640 hold | fut OI −3k | 25650CE 149.55 | TARGET |
 | 18 Dec | 10:35 | H25640 hold | fut OI +2k | 25650CE 142.85 | TARGET |
+| 28 Dec | 10:00 candle | L8 at 25184 from below | red rejection, Dec fut OI −9k; with the trend; only ~6 pts above the held low 25170 | **TAKEN** 25200PE 75.45 @ 10:05 | STOP 10:15 (−20) |
+| 28 Dec | 12:45 candle | falling resistance 25304 (#3) | red, RVOL just under 1x; trend mixed; room 8 | 25300PE 69.25 @ 12:50 | STOP ~13:57 (1m candles) |
+| 28 Dec | 13:40 candle | rising support 25284 (#3) | green 1.3x, combined fut OI +5k; with the trend; room 3 | 25300CE 96.2 @ 13:45 | TARGET ~14:42 (1m candles) |
 
 Notes, 14 Dec (W5: 4W / 4L / 1 flat): every fade **with** the option-writer flow (heavy call writing) won;
 fades against short covering (12:35) and support bounces against call writing (11:35, 13:45) lost.
@@ -233,6 +248,13 @@ The 09:30 L8 spring was counter-trend. The three H25640 holds failed only on "sp
 The only checklist A+ of the day (11:05 CE, fuel +22k, 5.0x) came at a climax bar at the day high and lost; skipping it was right.
 Rallies all day were short covering (fut OI falling); the two OI builds were on the 10:50 red bar (shorts) and the 11:05 climax.
 
+Notes, 28 Dec (W5: 1W / 2L): the only trade of the day lost. The tline rule has no room check: the PE was bought just above a low that had
+already held. L8 was crossed both ways during the morning ("skip choppy lines" is worth testing). Running total 11–28 Dec: 19W / 14L / 2 flat.
+(21–24 Dec were not live sessions: 1m candles only, not graded.)
+
+Notes, 28 Dec, fuel during rollover: six CE signals passed the checklist only on COMBINED Dec+Jan OI: 3W (10:35, 12:45, 13:30) / 3L (10:55, 11:50, 13:10),
+net 0 before costs. `grade_rules.py` counts Dec OI alone, so it shows only the losing PE. Combined OI didn't separate good from bad CEs in a range.
+
 ## Also check
 
 Bar parity (live 1m bars vs the replay) jumped on 9–10 Dec: 96–112 index minutes and up to 214
@@ -241,3 +263,7 @@ futures minutes differed, against 0–9 before. Check the live feed before relyi
 14 Dec: 72/375 index and 218/390 futures minutes differed (6 futures minutes missing). Server started 10:06: no option quotes or futures OI before 10:07; 10:06 minute missing.
 18 Dec: 110/375 index and 197/380 futures minutes differed (10 futures minutes missing). The 09:15 1m bar was dropped at start; a WebSocket outage
 09:34–10:10 (2,137 s) lost all option-chain snapshots 09:31–10:12. 1m bars for 09:15–10:12 were patched from FYERS history after the close.
+28 Dec: 19/375 index and 91/375 futures minutes differed after patching. The Mac slept (lid closed) at 13:55:15: no ticks or option-chain snapshots
+after that. 1m bars 13:55–15:29 were patched from FYERS history after the close; results after 13:55 use 1m candles, not bid/ask.
+PDC: the 15:29 bar is not always the official close (24 Dec: 25263.65 vs 25280.40). `live_check.py` and `structure.py` now use the daily bar;
+`major_levels.py` and `grade_rules.py` still use the last regular-session price.

@@ -99,7 +99,15 @@ def prev_day(con, day: dt.date):
             AND CAST(timestamp AS DATE)=(SELECT max(CAST(timestamp AS DATE)) FROM candles WHERE symbol=? AND
             timeframe='1m' AND CAST(timestamp AS DATE) < DATE '{day}')
             AND strftime(timestamp,'%H:%M') BETWEEN '09:15' AND '15:29'""", [SPOT, SPOT]).fetchone()
-    return r if r and r[0] else None
+    if not r or not r[0]:
+        return None
+    # Official close: the daily bar, else that day's last 1m bar (the final print can land after 15:29).
+    k = con.execute(
+        f"""WITH p AS (SELECT max(CAST(timestamp AS DATE)) d FROM candles WHERE symbol=? AND timeframe='1m'
+            AND CAST(timestamp AS DATE) < DATE '{day}')
+            SELECT close FROM candles, p WHERE symbol=? AND timeframe IN ('D','1m') AND CAST(timestamp AS DATE)=p.d
+            ORDER BY (timeframe='D') DESC, timestamp DESC LIMIT 1""", [SPOT, SPOT]).fetchone()
+    return r[0], r[1], (k[0] if k else r[2])
 
 
 def oi_walls(con, day: dt.date, until: dt.datetime):
